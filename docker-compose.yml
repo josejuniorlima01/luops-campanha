@@ -1,7 +1,8 @@
+version: "3.8"
 # Pilha isolada do simulador LUOPS Campanha/MG.
 # Usa nome de projeto e volume proprios para nao colidir com nenhum
 # outro sistema (ex.: reurb) que já rode no mesmo VPS.
-name: luops-campanha
+# (compativel com docker-compose v1, instalado no servidor)
 services:
   app:
     build: .
