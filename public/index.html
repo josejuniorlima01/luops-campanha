@@ -691,12 +691,14 @@ function init(){
   refreshZona();
   $('uso').value='M'; refreshTip(); $('tip').value='RM:ZM'; refreshPav();
   sugerir(); render();
+  const rascunho = store.get('luops-rascunho');
+  if(rascunho) restaurarEntrada(rascunho);
   // eventos
-  $('cidade').addEventListener('change',()=>{ $('cidadeOutraBox').hidden = $('cidade').value!=='Outro município'; refreshZonaList(); refreshZona(); sugerir(); render(); });
-  $('cidadeOutra').addEventListener('input',()=>{ refreshZonaList(); refreshZona(); render(); });
-  $('zona').addEventListener('change',()=>{ refreshZona(); sugerir(); render(); });
-  $('uso').addEventListener('change',()=>{ refreshTip(); sugerir(); render(); });
-  $('tip').addEventListener('change',()=>{ refreshPav(); sugerir(); render(); });
+  $('cidade').addEventListener('change',()=>{ $('cidadeOutraBox').hidden = $('cidade').value!=='Outro município'; refreshZonaList(); refreshZona(); sugerir(); render(); salvarRascunho(); });
+  $('cidadeOutra').addEventListener('input',()=>{ refreshZonaList(); refreshZona(); render(); salvarRascunho(); });
+  $('zona').addEventListener('change',()=>{ refreshZona(); sugerir(); render(); salvarRascunho(); });
+  $('uso').addEventListener('change',()=>{ refreshTip(); sugerir(); render(); salvarRascunho(); });
+  $('tip').addEventListener('change',()=>{ refreshPav(); sugerir(); render(); salvarRascunho(); });
   $('area').addEventListener('change',()=>{ const t=num('testada')||1; $('prof').value = +(num('area')/t).toFixed(2); onChange(); });
   ['testada','prof'].forEach(id=>$(id).addEventListener('input',()=>{ $('area').value = +(num('testada')*num('prof')).toFixed(1); onChange(); }));
   document.querySelectorAll('aside input:not(#area):not(#testada):not(#prof):not(#cidadeOutra), #pav, #uhTipo').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', onChange));
@@ -708,7 +710,8 @@ function init(){
   if(location.hash) abrir(location.hash.slice(1),true);
   lockAuto();
 }
-function onChange(){ if($('auto').checked) sugerir(); render(); }
+function onChange(){ if($('auto').checked) sugerir(); render(); salvarRascunho(); }
+function salvarRascunho(){ try{ store.set('luops-rascunho', capturarEntrada()); }catch(e){} }
 function lockAuto(){ const a=$('auto').checked; ['aP','aM','aG','fruicao','fachada','semMuro'].forEach(id=>$(id).disabled=a); }
 function flash(id,msg){ $(id).textContent=msg; setTimeout(()=>$(id).textContent='',2600); }
 function abrir(v,fromHash){
