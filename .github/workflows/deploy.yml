@@ -1,0 +1,36 @@
+name: Deploy LUOPS Campanha/MG
+
+# Faz o deploy automatico para luops.reurbdigital.com.br a cada push
+# na branch main. Usa uma chave SSH guardada como secret do repositorio
+# (nunca fica exposta no codigo nem no chat) para conectar no VPS e
+# atualizar apenas a pasta deste projeto, sem tocar em nenhum outro
+# sistema (ex.: reurb) que ja rode no mesmo servidor.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script: |
+            set -e
+            DIR="${{ secrets.VPS_DEPLOY_PATH }}"
+            if [ ! -d "$DIR/.git" ]; then
+              mkdir -p "$DIR"
+              git clone https://github.com/${{ github.repository }}.git "$DIR"
+            fi
+            cd "$DIR"
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose up -d --build
+            docker image prune -f

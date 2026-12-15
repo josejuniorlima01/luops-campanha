@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta Urbanística</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: faixa azul de cabeçalho; coluna de entradas à esquerda, desenho + quadro à direita */
+:root{
+  --musgo:#4B5E2A; --musgo-esc:#34421C; --musgo-claro:#E6ECD8;
+  --azul:#1D4E73; --azul-esc:#0F2E47; --azul-claro:#DCE8F2;
+  --amarelo:#E8B53A; --amarelo-claro:#FBF0CF; --ocre:#A9780F;
+  --branco:#FFFFFF; --papel:#F4F5EF; --tinta:#1E271A; --tinta-2:#55604C; --linha:#D6D9CE;
+  --verde-perm:#8DBE5C; --verde-perm-esc:#5F8F33; --pav:#D3D6CF; --pav-esc:#9EA39A;
+  --ok:#3E7D2C; --erro:#B23A2E; --alerta:#A9780F;
+  --f-disp:"Sora","Poppins",system-ui,sans-serif;
+  --f-body:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-body);font-size:14px;line-height:1.45}
+header{background:linear-gradient(115deg,var(--azul-esc) 0%,var(--azul) 55%,var(--musgo) 100%);color:var(--branco);padding:22px 24px 18px}
+header .wrap{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{font-family:var(--f-disp);font-weight:600;font-size:clamp(20px,2.6vw,30px);margin:0;color:var(--amarelo);letter-spacing:.2px;text-wrap:balance}
+header p{margin:4px 0 0;opacity:.88;font-size:13px}
+header p.h-sub{font-size:14px;opacity:.92;letter-spacing:.2px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{font:500 13px var(--f-body);border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--branco);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--amarelo);color:var(--azul-esc);border-color:var(--amarelo);font-weight:600}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+main{max-width:1500px;margin:0 auto;padding:18px 16px 40px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:16px}
+.card h2{font-family:var(--f-disp);font-size:16px;font-weight:600;margin:0 0 10px;color:var(--azul-esc)}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--musgo);margin:14px 0 8px;font-weight:600}
+aside.form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:980px){aside.form{position:static;max-height:none}}
+.field{display:grid;gap:4px;margin-bottom:9px}
+.field label{font-size:12px;font-weight:500;color:var(--tinta-2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=number],input[type=text],select{font:500 14px var(--f-body);color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:8px;padding:7px 9px;width:100%;font-variant-numeric:tabular-nums}
+input:disabled{opacity:.6}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin:6px 0;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--musgo)}
+.btn{font:600 13px var(--f-body);border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--musgo);color:var(--branco)}
+.btn.sec{background:var(--azul-claro);color:var(--azul-esc)}
+.btn.amar{background:var(--amarelo);color:var(--azul-esc)}
+.btn:hover{filter:brightness(1.07)}
+.hint{font-size:11.5px;color:var(--tinta-2);margin:2px 0 0}
+.treetable{width:100%;border-collapse:collapse;font-size:12.5px}
+.treetable th{font-weight:500;color:var(--tinta-2);text-align:left;padding:3px 4px}
+.treetable td{padding:3px 4px}
+.treetable input{padding:5px 7px}
+/* resumo */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:8px 12px;min-width:118px}
+.chip b{display:block;font-family:var(--f-disp);font-size:19px;color:var(--azul-esc);font-variant-numeric:tabular-nums}
+.chip span{font-size:11px;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.05em}
+.chip.status{border-left:5px solid var(--ok)}
+.chip.status.bad{border-left-color:var(--erro)}
+.chip.status.warn{border-left-color:var(--alerta)}
+.draw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+@media (max-width:1250px){.draw{grid-template-columns:1fr}}
+.draw .col{display:grid;gap:14px;align-content:start}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-top:10px;color:var(--tinta-2)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.12)}
+/* tabela de parâmetros */
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th{font-size:11.5px;text-align:left;color:var(--tinta-2);font-weight:500;padding:6px 8px;border-bottom:2px solid var(--azul-esc)}
+.ptable td{padding:9px 8px;border-bottom:1px solid var(--linha);vertical-align:top;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;min-width:44px;text-align:center;font:600 11.5px var(--f-body);color:var(--branco);background:var(--musgo);border-radius:6px;padding:4px 6px}
+.tag.az{background:var(--azul)}.tag.am{background:var(--amarelo);color:var(--azul-esc)}.tag.oc{background:var(--ocre)}
+.pname{font-weight:600}
+.sub{display:block;font-size:11.5px;color:var(--tinta-2);font-weight:400}
+.st{font-weight:700;font-size:15px;text-align:center}
+.st.ok{color:var(--ok)}.st.bad{color:var(--erro)}.st.warn{color:var(--alerta)}.st.na{color:var(--pav-esc)}
+.src{font-size:10.5px;padding:1px 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.src.m{background:var(--musgo-claro);color:var(--musgo-esc)}
+.src.s{background:var(--amarelo-claro);color:var(--ocre)}
+.leitura{background:var(--amarelo-claro);border-left:5px solid var(--amarelo);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13.5px}
+.leitura b{color:var(--azul-esc)}
+.warnbox{background:#FBE6E3;border-left:5px solid var(--erro);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+.tablewrap{overflow-x:auto}
+/* IArb */
+.formula{font-family:var(--f-disp);font-size:20px;color:var(--musgo-esc);text-align:center;margin:6px 0 10px}
+.iarb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.iarb-grid div{background:var(--musgo-claro);border-radius:10px;padding:8px;text-align:center;font-size:12px}
+.iarb-grid b{display:block;font-size:16px;font-family:var(--f-disp);color:var(--musgo-esc)}
+.bar{height:12px;background:var(--papel);border:1px solid var(--linha);border-radius:999px;overflow:hidden;position:relative;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--verde-perm-esc)}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--azul-esc)}
+/* quadro */
+.qtable{border-collapse:collapse;font-size:12.5px;min-width:1100px;width:100%}
+.qtable th{background:var(--azul-esc);color:var(--branco);font-weight:500;padding:8px 6px;text-align:center;position:sticky;top:0}
+.qtable th:first-child{text-align:left}
+.qtable td{border-bottom:1px solid var(--linha);padding:5px 4px;text-align:center}
+.qtable td:first-child{text-align:left;font-weight:600;color:var(--azul-esc);white-space:nowrap}
+.qtable input{width:66px;padding:4px 5px;text-align:center;font-size:12.5px}
+.qtable input.s{background:var(--amarelo-claro);border-color:#EBD58F}
+.qtable input.m{background:var(--musgo-claro);border-color:#BFCBA5}
+.qtable tr:nth-child(even) td{background:#FAFBF7}
+.qtable tr.zrow td{background:var(--musgo-claro)!important;color:var(--musgo-esc);text-align:left;padding:8px 8px;font-size:13px}
+.qtable .zmeta{font-weight:400;font-size:11.5px;color:var(--tinta-2);margin-left:8px}
+.qtable td.txt{font-size:11.5px;color:var(--tinta-2);min-width:130px}
+.qtable td .sub{display:block;font-size:10.5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+.toast{font-size:12.5px;color:var(--ok);font-weight:600}
+.conceitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.conceitos .card p{margin:6px 0;font-size:13px;max-width:65ch}
+.conceitos code{font-family:var(--f-disp);background:var(--musgo-claro);padding:1px 6px;border-radius:5px;color:var(--musgo-esc)}
+.infra{columns:2;column-gap:14px}
+@media (max-width:520px){.infra{columns:1}.row3{grid-template-columns:1fr 1fr}}
+.modal{position:fixed;inset:0;background:rgba(15,46,71,.55);z-index:50;display:flex;flex-direction:column}
+.modal[hidden]{display:none!important}
+.modal-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--azul-esc);color:#fff;padding:10px 16px}
+.modal-bar h2{font-family:var(--f-disp);font-size:16px;margin:0;color:var(--amarelo)}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modal-actions .toast{color:var(--amarelo-claro)}
+.modal-body{flex:1;overflow:auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+@media (max-width:980px){.modal-body{grid-template-columns:1fr}}
+.relwrap{overflow-x:auto;background:#E9ECE4;border-radius:12px;padding:18px}
+#relDoc .rel{box-shadow:0 2px 14px rgba(0,0,0,.18);padding:22px;border-radius:10px}
+textarea{font:400 13px var(--f-body);color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:8px;padding:7px 9px;width:100%;resize:vertical}
+.crm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.filtros{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr)) minmax(200px,2fr);gap:10px;margin:12px 0}
+@media (max-width:900px){.filtros{grid-template-columns:1fr 1fr}}
+.crm-kpis .chip small{display:block;font-size:11px;color:var(--tinta-2);margin-top:2px}
+.crm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.crm-grid .wide{grid-column:span 2}
+@media (max-width:1100px){.crm-grid{grid-template-columns:1fr}.crm-grid .wide{grid-column:auto}}
+.hb{display:grid;gap:7px}
+.hb-row{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:8px;align-items:center;font-size:12.5px}
+.hb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-t{height:12px;background:var(--papel);border-radius:4px;overflow:hidden}
+.hb-t i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:3px}
+.hb-v{font-variant-numeric:tabular-nums;font-weight:600}
+.hb-v small{font-weight:400;color:var(--tinta-2)}
+.stk{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.stk-leg{display:grid;gap:6px;font-size:12.5px}
+.stk-leg b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;color:#fff;font-size:11px;margin-right:6px}
+.crm-t td small{display:block;color:var(--tinta-2);font-size:11.5px}
+.crm-t td.vazio{text-align:center;color:var(--tinta-2);padding:28px}
+.crm-t select{padding:5px 7px;font-size:12.5px;width:auto}
+.crm-t textarea{margin-top:4px}
+.btn.mini{padding:5px 9px;font-size:12px}
+.acoes{white-space:nowrap;display:flex;gap:6px}
+.sit{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.sit.atende{background:#E1EEDA;color:var(--ok)}.sit.atencao{background:var(--amarelo-claro);color:var(--alerta)}.sit.pendencia{background:#F6DEDA;color:var(--erro)}
+.selo{margin:0;background:var(--musgo-claro);color:var(--musgo-esc);font-size:12.5px;padding:6px 16px;font-weight:500}
+.selo.ok{background:#E1EEDA;color:var(--ok)}.selo.off{background:#EEE;color:var(--tinta-2)}
+.foot{font-size:11.5px;color:var(--tinta-2);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Consulta Urbanística</h1>
+      <p class="h-sub">Simulador de Parâmetros Urbanístico-Ambientais</p>
+      <p id="subtitulo" hidden>LUOPS · minuta-base Sebrae MG (jul/2025) · desenho conceitual ilustrativo</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-view="simulador" id="tab-simulador">Simulador do lote</button>
+      <button role="tab" aria-selected="false" data-view="quadro" id="tab-quadro">Quadro por zona</button>
+      <button role="tab" aria-selected="false" data-view="conceitos" id="tab-conceitos">Conceitos e fórmulas</button>
+      <button role="tab" aria-selected="false" data-view="crm" id="tab-crm">Relatórios emitidos</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn amar" id="btnSalvarTopo" type="button">Salvar dados</button>
+      <span class="toast" id="toastTopo" role="status" style="color:#fff"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ SIMULADOR ============ -->
+<section class="view" id="view-simulador">
+<div class="grid">
+  <aside class="card form" aria-label="Dados de entrada">
+    <h2>Dados do lote</h2>
+    <div class="field"><label for="cidade">Município</label>
+      <select id="cidade"></select></div>
+    <div class="field" id="cidadeOutraBox" hidden><label for="cidadeOutra">Nome do município</label>
+      <input type="text" id="cidadeOutra" placeholder="Ex.: Uberaba"></div>
+    <div class="field"><label for="zona">Zona de uso (zoneamento ordinário)</label>
+      <select id="zona"></select></div>
+    <div class="row2">
+      <div class="field"><label for="uso">Uso</label>
+        <select id="uso"></select></div>
+      <div class="field"><label for="tip">Tipologia</label>
+        <select id="tip"></select></div>
+    </div>
+    <p class="hint" id="zonaInfo"></p>
+
+    <h3>Lote</h3>
+    <div class="row2">
+      <div class="field"><label for="testada">Testada (m)</label><input type="number" id="testada" min="3" step="0.5" value="20"></div>
+      <div class="field"><label for="prof">Profundidade (m)</label><input type="number" id="prof" min="5" step="0.5" value="30"></div>
+    </div>
+    <div class="field"><label for="area">Área do lote (m²)</label><input type="number" id="area" min="50" step="1" value="600">
+      <p class="hint">Ao mudar a área, a profundidade é recalculada mantendo a testada.</p></div>
+
+    <div class="field"><label for="via">Via de acesso do lote</label>
+      <select id="via"><option value="local">Local</option><option value="coletora">Coletora</option><option value="arterial">Arterial</option></select>
+      <p class="hint">Em Teófilo Otoni define o lote máximo e o PGT dos usos não residenciais.</p></div>
+
+    <h3>Recuos informados</h3>
+    <div class="row3">
+      <div class="field"><label for="recF">Frontal</label><input type="number" id="recF" min="0" step="0.5" value="5"></div>
+      <div class="field"><label for="recL">Laterais</label><input type="number" id="recL" min="0" step="0.5" value="3"></div>
+      <div class="field"><label for="recFu">Fundos</label><input type="number" id="recFu" min="0" step="0.5" value="5"></div>
+    </div>
+    <p class="hint">Faces com aberturas ≥ 1,5 m; a partir do 4º pavimento, frontal e fundos ≥ 4 m e laterais ≥ 3 m (aplicado automaticamente à torre).</p>
+
+    <h3>Edificação</h3>
+    <div class="row2">
+      <div class="field"><label for="pav">Pavimentos</label><select id="pav"></select></div>
+      <div class="field"><label for="ptT">Pé-direito térreo (m)</label><input type="number" id="ptT" min="2.5" step="0.1" value="4.5"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="ptP">Pé-direito tipo (m)</label><input type="number" id="ptP" min="2.5" step="0.1" value="3"></div>
+      <div class="field"><label for="uhTipo">Unidade</label>
+        <select id="uhTipo">
+          <option value="ST">Studio/kitnet (15–40 m²)</option>
+          <option value="1D">1 dormitório (30–70 m²)</option>
+          <option value="2D" selected>2 dormitórios (45–150 m²)</option>
+          <option value="3D">3 dormitórios (60–300 m²)</option>
+          <option value="4D">4+ dormitórios (70–400 m²)</option>
+        </select></div>
+    </div>
+    <div class="field"><label for="uhArea">Área privativa média da unidade (m²)</label><input type="number" id="uhArea" min="15" step="1" value="60">
+      <p class="hint">Estimativa de unidades = 85% da área residencial ÷ área média.</p></div>
+
+    <h3>Projeto do térreo</h3>
+    <label class="check"><input type="checkbox" id="auto" checked> Ajustar automaticamente árvores, fruição, fachada ativa e testada sem muro aos mínimos da zona</label>
+    <label class="check"><input type="checkbox" id="fruicao"> Destinar o recuo frontal à fruição pública</label>
+    <label class="check"><input type="checkbox" id="acessoLat" checked> Acesso de veículos pela faixa lateral esquerda</label>
+    <div class="row2">
+      <div class="field"><label for="fachada">Fachada ativa (m)</label><input type="number" id="fachada" min="0" step="0.5" value="0"></div>
+      <div class="field"><label for="semMuro">Testada sem muro (m)</label><input type="number" id="semMuro" min="0" step="0.5" value="20"></div>
+    </div>
+
+    <h3>Arborização</h3>
+    <table class="treetable">
+      <thead><tr><th>Porte (copa equivalente)</th><th>No lote</th><th>Na calçada</th></tr></thead>
+      <tbody>
+        <tr><td>Pequeno · Ø4 m · 12,5 m²</td><td><input type="number" id="aP" min="0" step="1" value="0" aria-label="Pequeno no lote"></td><td><input type="number" id="cP" min="0" step="1" value="0" aria-label="Pequeno na calçada"></td></tr>
+        <tr><td>Médio · Ø7 m · 38,5 m²</td><td><input type="number" id="aM" min="0" step="1" value="0" aria-label="Médio no lote"></td><td><input type="number" id="cM" min="0" step="1" value="0" aria-label="Médio na calçada"></td></tr>
+        <tr><td>Grande · Ø10 m · 78,5 m²</td><td><input type="number" id="aG" min="0" step="1" value="0" aria-label="Grande no lote"></td><td><input type="number" id="cG" min="0" step="1" value="0" aria-label="Grande na calçada"></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Árvores da calçada contam se raiz e tronco estiverem no alinhamento da testada.</p>
+
+    <h3>Vagas e incentivos</h3>
+    <label class="check"><input type="checkbox" id="his"> HIS – Habitação de Interesse Social (dispensa vagas; +50% de densidade em Teófilo Otoni)</label>
+    <label class="check"><input type="checkbox" id="hmp"> HMP – Habitação de Mercado Popular (+25% de densidade em Teófilo Otoni)</label>
+    <label class="check"><input type="checkbox" id="eixo"> Até 1.500 m de terminal, estação ou corredor de ônibus</label>
+
+    <h3>Infraestrutura verde</h3>
+    <div class="infra" id="infraList"></div>
+
+    <div class="toolbar">
+      <button class="btn amar" id="btnSugerir" type="button">Sugerir projeto compatível</button>
+      <button class="btn" id="btnRelatorio" type="button">Gerar relatório</button>
+      <button class="btn sec" id="btnCopiar" type="button">Copiar quadro</button>
+      <span class="toast" id="toast1" role="status"></span>
+    </div>
+  </aside>
+
+  <div>
+    <div class="chips" id="chips"></div>
+    <div id="alertas"></div>
+    <div class="draw">
+      <div class="col">
+        <div class="card"><h2>Planta de implantação</h2><div id="svgPlanta"></div>
+          <div class="legend">
+            <span><i style="background:var(--azul)"></i>Edificação (projeção)</span>
+            <span><i style="background:var(--verde-perm)"></i>Área permeável</span>
+            <span><i style="background:var(--pav)"></i>Pavimentado</span>
+            <span><i style="background:var(--amarelo-claro);border-color:var(--amarelo)"></i>Fruição pública</span>
+            <span><i style="background:var(--ocre)"></i>Recuos</span>
+            <span><i style="background:var(--amarelo)"></i>Fachada ativa</span>
+          </div>
+        </div>
+        <div class="card"><h2>Índice de arborização</h2>
+          <div class="formula">IArb = AArb ÷ AT</div>
+          <div id="iarbBox"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card"><h2>Volumetria</h2><div id="svgVol"></div></div>
+        <div class="card"><h2>Corte esquemático</h2><div id="svgCorte"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Parâmetros aplicados</h2><button class="btn" id="btnRelatorio2" type="button">Gerar relatório da simulação</button></div>
+      <div class="tablewrap"><table class="ptable" id="ptable"></table></div>
+      <div class="leitura" id="leitura"></div>
+      <p class="foot" id="rodape"><span class="src m">minuta</span> valor escrito no artigo da minuta-base. <span class="src s">referência</span> valor sugerido para o Quadro 1 (Anexo I), que a minuta remete e não traz: confirme ou ajuste na aba “Quadro por zona”. Desenho conceitual, fora de escala de projeto.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ QUADRO ============ -->
+<section class="view" id="view-quadro" hidden>
+  <div class="card">
+    <h2 id="quadroTitulo">Quadro 1 · Parâmetros urbanístico-ambientais por zona</h2>
+    <p class="hint" id="quadroHint2" hidden>Transcrição do Anexo II (Quadro 2, tabela out/2026) de Teófilo Otoni, uma linha por tipologia, conferida com o texto-base da LUOPS (16/11/2026). Campos numéricos são editáveis e alimentam o simulador na hora. Os textos (altura, recuo, PGT, vagas) seguem a tabela. Lote máximo dos não residenciais varia com a via (local / coletora / arterial).</p>
+    <p class="hint" id="quadroHint">Valores em verde vêm do texto da minuta. Valores em amarelo são referências sugeridas (TO, TP, IArb, IFP, IFA e alguns CA básicos), coerentes com as pranchas conceituais. Edite para o município selecionado: o simulador usa este quadro na hora. As edições ficam guardadas neste navegador.</p>
+    <div class="toolbar">
+      <label for="cidadeQ" class="hint" style="margin:0">Município</label>
+      <select id="cidadeQ" style="width:auto"></select>
+      <button class="btn" id="btnCopiarQ" type="button">Copiar quadro (colar no Word/Excel)</button>
+      <button class="btn sec" id="btnRestaurar" type="button">Restaurar valores originais</button>
+      <span class="toast" id="toast2" role="status"></span>
+    </div>
+    <div class="tablewrap"><table class="qtable" id="qtable"></table></div>
+  </div>
+  <div class="card" id="divergBox" hidden style="margin-top:14px">
+    <h2>Divergências entre a lei e a tabela (Teófilo Otoni)</h2>
+    <p class="hint">Pontos encontrados ao cruzar o texto-base da LUOPS (16/11/2026) com o Anexo II (out/2026), e a escolha feita no simulador.</p>
+    <div class="tablewrap"><table class="ptable" id="divergTable"></table></div>
+  </div>
+</section>
+
+<!-- ============ CONCEITOS ============ -->
+<section class="view" id="view-crm" hidden>
+  <div class="card crm-head">
+    <div class="crm-top"><div><h2>Relatórios emitidos</h2><p class="hint" id="crmAcesso">Conectando ao painel…</p></div>
+      <div class="toolbar" style="margin:0"><button class="btn sec" id="crmCSV" type="button">Exportar planilha (CSV)</button><span class="toast" id="toast4" role="status"></span></div></div>
+    <div id="crmCorpo">
+    <div class="filtros">
+      <div class="field"><label for="fPer">Período</label><select id="fPer"><option value="12m">Últimos 12 meses</option><option value="mes">Este mês</option><option value="ano">Este ano</option><option value="tudo">Todo o período</option></select></div>
+      <div class="field"><label for="fMun">Município</label><select id="fMun"></select></div>
+      <div class="field"><label for="fZon">Zona</label><select id="fZon"></select></div>
+      <div class="field"><label for="fSit">Situação</label><select id="fSit"><option value="">Todas</option><option value="atende">Atende</option><option value="atencao">Atenção</option><option value="pendencia">Com pendência</option></select></div>
+      <div class="field"><label for="fSt">Status</label><select id="fSt"></select></div>
+      <div class="field grow"><label for="fBusca">Buscar</label><input type="text" id="fBusca" placeholder="Nº, endereço, inscrição, requerente…"></div>
+    </div>
+    <p class="warnbox" id="crmErro" hidden></p>
+    <div class="chips crm-kpis" id="crmKpis"></div>
+    <div class="crm-grid">
+      <div class="card wide"><h2>Relatórios emitidos por mês</h2><p class="hint">Últimos 12 meses · mês atual em amarelo · respeita os filtros de município e zona</p><div id="chMes"></div></div>
+      <div class="card"><h2>Situação das simulações</h2><div id="chSit"></div><h3>Pendências mais frequentes</h3><div id="chPend"></div></div>
+      <div class="card"><h2>Por zona</h2><div id="chZona"></div></div>
+      <div class="card"><h2>Por tipologia</h2><div id="chTip"></div></div>
+      <div class="card"><h2>Por uso</h2><div id="chUso"></div><h3>Por município</h3><div id="chMun"></div></div>
+      <div class="card"><h2>Status do processo</h2><div id="chStatus"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Lista de relatórios</h2><div class="tablewrap"><table class="ptable crm-t" id="crmLista"></table></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-conceitos" hidden>
+  <div class="conceitos" id="conceitos"></div>
+</section>
+</main>
+
+<div class="modal" id="relModal" hidden role="dialog" aria-modal="true" aria-labelledby="relTitulo">
+  <div class="modal-bar">
+    <h2 id="relTitulo">Relatório da simulação</h2>
+    <div class="modal-actions">
+      <button class="btn amar" id="relPDF" type="button">Baixar PDF</button>
+      <button class="btn sec" id="relHTML" type="button">Baixar HTML</button>
+      <button class="btn sec" id="relTXT" type="button">Copiar texto</button>
+      <button class="btn sec" id="relWord" type="button"><svg style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;display:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M16 4v4h4"/><path d="M8 13l1.5 6 1.7-5 1.7 5L14.5 13"/></svg>Baixar Word (.docx)</button>
+      <span class="toast" id="toast3" role="status"></span>
+      <button class="btn sec" id="relRegistrar" type="button">Registrar no painel</button>
+      <button class="btn" id="relFechar" type="button">Fechar</button>
+    </div>
+  </div>
+  <p class="selo" id="relSelo"></p>
+  <div class="modal-body">
+    <form class="card" id="relForm" onsubmit="return false">
+      <h2>Dados do relatório</h2>
+      <p class="hint" style="margin-bottom:10px">Opcionais. Aparecem no cabeçalho do relatório e ficam lembrados neste navegador.</p>
+      <div class="field"><label for="rInsc">Inscrição cadastral</label><input type="text" id="rInsc"></div>
+      <div class="row2"><div class="field"><label for="rQuadra">Quadra</label><input type="text" id="rQuadra"></div><div class="field"><label for="rLote">Lote</label><input type="text" id="rLote"></div></div>
+      <div class="field"><label for="rLogr">Logradouro</label><input type="text" id="rLogr"></div>
+      <div class="row2"><div class="field"><label for="rNum">Número</label><input type="text" id="rNum"></div><div class="field"><label for="rBairro">Bairro</label><input type="text" id="rBairro"></div></div>
+      <div class="field"><label for="rReq">Requerente</label><input type="text" id="rReq"></div>
+      <div class="field"><label for="rResp">Responsável técnico</label><input type="text" id="rResp"></div>
+      <div class="field"><label for="rObs">Observações</label><textarea id="rObs" rows="4"></textarea></div>
+    </form>
+    <div class="relwrap"><div id="relDoc"></div></div>
+  </div>
+</div>
+
+<script>
+/* ===================== DADOS DA MINUTA ===================== */
+const CLS = {
+  H:{nome:'Horizontal',pavMin:1,pav:3,alt:10},
+  VB:{nome:'Vertical baixa',pavMin:4,pav:5},
+  VM:{nome:'Vertical média',pavMin:6,pav:10},
+  VA:{nome:'Vertical alta',pavMin:11,pav:15},
+  VAT:{nome:'Vertical altíssima',pavMin:16,pav:25}
+};
+const VORD = ['VB','VM','VA','VAT'];
+const TIPNOMES = {
+  UH:'UH · Unifamiliar horizontal', MUH:'MUH · Multifamiliar horizontal', ECOBA:'ECOBA · Ecobairro unifamiliar', RU:'RU · Rural unifamiliar',
+  NRH:'NRH · Não residencial horizontal', MIH:'MIH · Misto horizontal', ECOBAIRRO:'ECOBAIRRO · Misto unifamiliar ecológico', AGROVILA:'AGROVILA · Misto multifamiliar rural',
+  MUVB:'MUVB · Multifamiliar vertical baixo', MUVM:'MUVM · Multifamiliar vertical médio', MUVA:'MUVA · Multifamiliar vertical alto', MUVAT:'MUVAT · Multifamiliar vertical altíssimo',
+  NRVB:'NRVB · Não residencial vertical baixo', NRVM:'NRVM · Não residencial vertical médio', NRVA:'NRVA · Não residencial vertical alto', NRVAT:'NRVAT · Não residencial vertical altíssimo',
+  MIVB:'MIVB · Misto vertical baixo', MIVM:'MIVM · Misto vertical médio', MIVA:'MIVA · Misto vertical alto', MIVAT:'MIVAT · Misto vertical altíssimo'
+};
+const UNI = ['UH','ECOBA','RU','ECOBAIRRO'];
+const VPREF = {R:'MU',NR:'NR',M:'MI'};
+function tipClass(t){ for(const v of VORD){ if(t.endsWith(v) && /^(MUV|NRV|MIV)/.test(t)) return v; } return 'H'; }
+/* m = campos escritos na minuta; demais são referência */
+const BASE = {
+  ZPAM:{nome:'Zona de Preservação Ambiental Urbana',art:'99',hTip:{NR:['NRH']},vMax:0,vUsos:[],caMin:0,caBas:.05,caMax:.05,TO:.05,TP:.9,IArb:.5,IFP:0,IFA:0,denMin:0,denMax:0,NI:1,db:'45/40 dB',pgt:'—',g5:'especial (1 antena por local)',m:['NI','db','g5'],obs:'Usos ambientais e apoio (UC, APP, RL, VN). Mirantes sem limite de altura.'},
+  ZAGRO:{nome:'Zona Agrourbana',art:'100',hTip:{R:['RU'],NR:['NRH'],M:['AGROVILA']},vMax:0,vUsos:[],caMin:0,caBas:.5,caMax:.5,TO:.3,TP:.6,IArb:.3,IFP:0,IFA:0,denMin:.5,denMax:10,NI:2,db:'55/45 dB',pgt:'PGT 3 (intermunicipal)',g5:'1 antena / 300 m',m:['NI','db','pgt','g5','denMin','denMax'],obs:'Densidade pela fração de lote de 1.000 m² a 20.000 m² (0,5 a 10 UH/ha). Usos com vibração permitidos.'},
+  ZECO:{nome:'Zona Ecourbana',art:'101',hTip:{R:['ECOBA','RU'],NR:['NRH'],M:['ECOBAIRRO']},vMax:0,vUsos:[],caMin:0,caBas:1,caMax:1,TO:.4,TP:.4,IArb:.25,IFP:0,IFA:0,denMin:0,denMax:25,NI:1,db:'50/45 dB',pgt:'PGT 3 (intermunicipal)',g5:'1 antena / 300 m',infraMin:.7,m:['caBas','caMax','denMax','NI','db','pgt','g5'],obs:'Obrigatório cumprir 70% dos itens de infraestrutura verde.'},
+  ZEPLA:{nome:'Zona de Espaço Livre Público de Lazer',art:'102',hTip:{NR:['NRH']},vMax:0,vUsos:[],caMin:0,caBas:.2,caMax:.2,TO:.1,TP:.7,IArb:.3,IFP:0,IFA:0,denMin:0,denMax:0,NI:3,db:'60/55 dB',pgt:'PGT 2 (municipal)',g5:'1 antena / 300 m',m:['NI','db','pgt','g5'],obs:'Praças, parques e apoio ao lazer; usos temporários (feiras, eventos).'},
+  ZR:{nome:'Zona Residencial',art:'103',hTip:{R:['UH','MUH'],NR:['NRH'],M:['MIH']},vMax:0,vUsos:[],caMin:.25,caBas:1,caMax:1,TO:.6,TP:.2,IArb:.1,IFP:0,IFA:0,denMin:15,denMax:150,NI:1,db:'45/40 dB',pgt:'PGT 1 (regional)',g5:'1 antena / 300 m',m:['caMin','caBas','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Tipologias horizontais até 3 pavimentos.'},
+  ZM1:{nome:'Zona Mista 1',art:'104',hTip:{R:['UH','MUH'],NR:['NRH'],M:['MIH']},vMax:1,vUsos:['R','NR','M'],caMin:.25,caBas:1,caMax:2,TO:.6,TP:.2,IArb:.1,IFP:.1,IFA:.5,denMin:30,denMax:250,NI:1,db:'45/40 dB (vias coletoras e arteriais: NI 2 · 55/50 dB)',pgt:'PGT 2 (municipal)',g5:'1 antena / 200 m',m:['caMin','caBas','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Até vertical baixa (5 pavimentos).'},
+  ZM2:{nome:'Zona Mista 2',art:'105',hTip:{R:['UH','MUH'],NR:['NRH'],M:['MIH']},vMax:2,vUsos:['R','NR','M'],caMin:.25,caBas:1,caMax:2.5,TO:.6,TP:.15,IArb:.1,IFP:.1,IFA:.5,denMin:30,denMax:300,NI:2,db:'55/50 dB (vias coletoras e arteriais: NI 3 · 60/50 dB)',pgt:'PGT 2 (municipal)',g5:'1 antena / 150 m',m:['caMin','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Até vertical média (10 pavimentos).'},
+  ZM3:{nome:'Zona Mista 3',art:'106',hTip:{R:['UH','MUH'],NR:['NRH'],M:['MIH']},vMax:3,vUsos:['R','NR','M'],caMin:.25,caBas:1,caMax:3,TO:.6,TP:.15,IArb:.1,IFP:.1,IFA:.5,denMin:30,denMax:350,NI:2,db:'55/50 dB (vias coletoras e arteriais: NI 3 · 60/50 dB)',pgt:'PGT 2 (municipal)',g5:'1 antena / 100 m',m:['caMin','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Até vertical alta (15 pavimentos).'},
+  ZC2:{nome:'Zona de Centralidade 2',art:'107',hTip:{R:['UH'],NR:['NRH'],M:['MIH']},vMax:2,vUsos:['R','NR','M'],caMin:.5,caBas:1,caMax:2.5,TO:.7,TP:.15,IArb:.1,IFP:.1,IFA:.5,denMin:30,denMax:300,NI:3,db:'60/55 dB',pgt:'PGT 3 (intermunicipal)',g5:'1 antena / 150 m',m:['caMin','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Até vertical média (10 pavimentos). Sem MUH.'},
+  ZC4:{nome:'Zona de Centralidade 4',art:'108',hTip:{NR:['NRH'],M:['MIH']},vMax:4,vUsos:['R','NR','M'],caMin:.5,caBas:2,caMax:4,TO:.7,TP:.15,IArb:.1,IFP:.1,IFA:.5,denMin:100,denMax:600,NI:4,db:'65/60 dB',pgt:'PGT 3 (intermunicipal)',g5:'1 antena / 100 m',m:['caMin','caMax','denMin','denMax','NI','db','pgt','g5'],obs:'Até vertical altíssima (25 pavimentos). Residencial só vertical.'},
+  ZAE:{nome:'Zona de Atividade Econômica',art:'109',hTip:{NR:['NRH']},vMax:2,vUsos:['NR'],caMin:.5,caBas:1,caMax:3,TO:.7,TP:.2,IArb:.1,IFP:0,IFA:0,denMin:0,denMax:0,NI:5,db:'70/60 dB',pgt:'PGT 3 (intermunicipal)',g5:'especial (1 antena por local)',m:['caMin','caMax','NI','db','pgt','g5'],obs:'Sem uso residencial ou misto. Glebas não loteadas: cota ambiental de 10%.'}
+};
+const CIDADES = ['Campanha/MG','Minuta-base Sebrae MG','Teófilo Otoni'];
+const rotCidade = c => c==='Minuta-base Sebrae MG' ? 'Minuta Modelo Sebrae MG' : c;
+const CIDADE_META = {
+  'Teófilo Otoni': {
+    fonteTag:'Quadro 2', fonteCls:'m',
+    subt:'Anexo 2 – Quadro 2 (out/2026)',
+    titulo:'Anexo 2 · Quadro 2 · Parâmetros urbanístico-ambientais',
+    hint:'Transcrição do Anexo II (Quadro 2, tabela out/2026) de Teófilo Otoni, uma linha por tipologia, conferida com o texto-base da LUOPS (16/11/2026). Campos numéricos são editáveis e alimentam o simulador na hora. Os textos (altura, recuo, PGT, vagas) seguem a tabela. Lote máximo dos não residenciais varia com a via (local / coletora / arterial).'
+  },
+  'Campanha/MG': {
+    fonteTag:'proposta', fonteCls:'s',
+    subt:'proposta de parâmetros, Encontro 10 (não validada pelo município)',
+    titulo:'Proposta de parâmetros urbanístico-ambientais (Encontro 10)',
+    hint:'Valores de referência organizados a partir da Proposta para o Encontro 10 da LUOPS de Campanha/MG (matrizes urbanísticas), com base no zoneamento já definido no My Maps do projeto. Nenhum parâmetro numérico aqui foi validado pelo município: são sugestões de ponto de partida para o debate. Campos editáveis e alimentam o simulador na hora.'
+  }
+};
+/* ===================== TEÓFILO OTONI – ANEXO 2, QUADRO 2 (out/2026) ===================== */
+const CLSNOME={H:'Horizontal',VB:'Vertical baixa',VM:'Vertical média',VA:'Vertical alta',VAT:'Vertical altíssima'};
+const DIVERG_TO=[
+  ['Permeabilidade visual da testada','Arts. 86, 88 e 89 da lei: 40% residencial, 80% não residencial e 60% misto. Nota 6 da tabela: 50% residencial e 80% misto ou não residencial.','O simulador usa os percentuais da lei.'],
+  ['Recuo das tipologias verticais','Art. 92, IV e colunas da tabela: recuos de 4 m e 3 m a partir do 4º pavimento. Nota 3 da tabela: a partir do 3º pavimento.','O simulador aplica a partir do 4º pavimento.'],
+  ['Índice de arborização','Art. 101, § 1º: mínimo de 1 árvore para cada 250 m². Nota 16 da tabela: IArb não exigido em lotes abaixo de 300 m².','O simulador isenta lotes abaixo de 300 m² e, acima disso, cobra o IArb da tabela e 1 árvore por 250 m².'],
+  ['Níveis de incomodidade','Art. 96, I define NI 1 com 50/45 dB, mas os arts. 120, 122 e 123 atribuem NI 1 com 45/40 dB. Para a ZM-1 a tabela traz 50/45 dB.','O simulador mostra os decibéis dos artigos de cada zona.'],
+  ['5G na ZC-1','Art. 125, XI: 1 antena a cada 150 m. Tabela: 1 a cada 100 m.','O simulador usa a lei (150 m).'],
+  ['Densidade mínima da ZC-3','Art. 127, XII: mínimo de 120 UH/ha. Tabela, linha MVB da ZC-3: 100 UH/ha.','O simulador usa a tabela, linha a linha.'],
+  ['Sigla da zona do hospital','A lei usa ZIHR (arts. 59, 60 e 129); a tabela usa ZIHS.','O simulador adota ZIHR.'],
+  ['Siglas das tipologias','Art. 89, I chama de MH o misto horizontal, a mesma sigla do multifamiliar horizontal (art. 86, II). Os arts. 124 a 129 usam MUH, MUVB e MIVB; a tabela usa MH, MVB e MVM.','Vale padronizar antes da redação final.'],
+  ['Altura na ZAE','Tabela: horizontal com “3 PAV – 30 m” e vertical com “4 a 10 PAV – 100 m”, acima da definição de horizontal do art. 85, I (até 10 m).','O simulador usa os 30 m e 100 m da tabela.'],
+  ['Altura da UH na ZR','A coluna de altura da UH na ZR está em branco na tabela.','Adotado 3 pavimentos e 10 m (art. 85, I).'],
+  ['Fórmula de recuos','O título da fórmula R = (H − 6) ÷ 10 cita MVA e MVAT, mas na ZIHS/ZIHR a indicação “aplicar fórmula” aparece também no bloco MVM/VM.','O simulador aplica a fórmula também ao MVM/VM da ZIHR, sem reduzir os 4 m e 3 m.'],
+  ['Notas ocultas','As notas 2 e 4 da tabela estão cobertas por tarjas (aparecem só “acima de 1.000 m²”, “carga/descarga” e “embarque/desembarque”).','Não foram consideradas.'],
+  ['Lote mínimo','Art. 138, I fixa 150 m² e 5 m de frente; o inciso II ainda fala em lotes mínimos de 125 m².','Ajustar o inciso II.'],
+  ['Erro de extenso','Art. 134, § 5º, IV: “25% (quinze por cento)”.','Corrigir o extenso.']
+];
+function buildTeofilo(){
+  const P_=(caMin,caBas,caMax,TO,TP,IFP,IArb)=>({caMin,caBas,caMax,TO,TP,IFP,IArb});
+  const ALT=(pavMin,pav,m,txt)=>({pavMin,pav,altM:m,altTxt:txt});
+  const RHj={F:1.5,L:0,Fu:1.5,txt:'1,5 m nas faces com janela'};
+  const RV={F:1.5,L:1.5,Fu:1.5,txt:'1,5 m até o 3º pav. (se janela); acima: frente e fundos 4 m, laterais 3 m',tower:{F:4,L:3,Fu:4}};
+  const RF={F:1.5,L:1.5,Fu:1.5,txt:'Fórmula R = (H − 6) ÷ 10, respeitando 4 m (frente/fundos) e 3 m (laterais) acima do 3º pav.',tower:{F:4,L:3,Fu:4},formula:true};
+  const row=(uso,sig,nome,cls,fr,lmin,lmax,den,alt,rec,p,pgt,vAuto,vBic)=>Object.assign({id:uso+':'+sig,uso,sig,nome,cls,fr,lmin,lmax,denMin:den?den[0]:0,denMax:den?den[1]:0},alt,{rec},p,{pgt,vAuto,vBic});
+  const V3=(a,b,c)=>({local:a,coletora:b,arterial:c});
+  const AH=ALT(1,3,10,'3 pav. · 10 m'), AVB=ALT(4,5,18,'5 pav. · 18 m'), AVM=ALT(6,10,30,'6 a 10 pav. · 30 m'), AVA=ALT(11,15,50,'11 a 15 pav. · 50 m'), AVAT=ALT(16,25,80,'16 a 25 pav. · 80 m');
+  const cnaeZC='AUX; CS1; CS2; CS3; I1; I2; INFRA; AGR1; INS';
+  const comum={iarbIsento:300, arv250:true, ipv:{R:.4,M:.6,NR:.8}, ptMin:2.7, infraN:3, pgtLei:true, uhMin:{ST:40,'1D':40,'2D':45,'3D':60,'4D':70}, fonte:'Quadro 2'};
+  const zc = (ext)=>{
+    const PVB=P_(.5,1,2,.8,.2,.3,.15), PVM=P_(.5,1.5,2.5,.7,.25,.3,.2), PVA=P_(.5,2,3,.65,.2,.3,.2);
+    const rows=[
+      row('NR','H','Não residencial horizontal','H',12,300,1000,null,AH,RHj,P_(.5,1,1,.8,.2,.3,0),'até PGT 3','1/300m2','1/30m2'),
+      row('RM','MVB','Multifamiliar vertical baixo','VB',15,500,10000,[100,250],AVB,RV,PVB,'até PGT 3','0,33/UH','0,5/UH'),
+      row('NR','VB','Não residencial vertical baixo','VB',15,500,10000,null,AVB,RV,PVB,'até PGT 3','1/150m2','1/100m2'),
+      row('RM','MVM','Multifamiliar vertical médio','VM',15,750,10000,[120,300],AVM,ext.formulaVM?RF:RV,PVM,'até PGT 3','0,33/UH','0,5/UH'),
+      row('NR','VM','Não residencial vertical médio','VM',15,750,10000,null,AVM,ext.formulaVM?RF:RV,PVM,'até PGT 3','1/300m2','1/200m2'),
+      row('RM','MVA','Multifamiliar vertical alto','VA',20,1000,15000,[150,350],AVA,RF,PVA,'até PGT 3','0,5/UH','0,5/UH'),
+      row('NR','VA','Não residencial vertical alto','VA',20,1000,15000,null,AVA,RF,PVA,'até PGT 3','1/600m2','1/450m2')];
+    if(ext.vat){ const PVAT=P_(.5,2,4,.6,.25,.4,.3);
+      rows.push(row('RM','MVAT','Multifamiliar vertical altíssimo','VAT',30,3000,15000,[250,500],AVAT,RF,PVAT,'até PGT 3','1/UH','0,5/UH'));
+      rows.push(row('NR','VAT','Não residencial vertical altíssimo','VAT',30,3000,15000,null,AVAT,RF,PVAT,'até PGT 3','1/1000m2','1/600m2')); }
+    return rows;
+  };
+  const Q={
+    'ZCAM':{art:'120',nome:'Zona de Conservação Ambiental Urbana',NI:1,db:'diurno 45 dB · noturno 40 dB (NI 1)',g5:'—',cnae:'—',obs:'Não edificável: unidades de conservação, APP, reserva legal e vegetação nativa.',ambiental:true,rows:[
+      row('A','UC','Unidade de conservação','H',0,0,null,null,ALT(0,0,0,'—'),{F:0,L:0,Fu:0,txt:'—'},P_(0,0,0,0,.95,0,1),'—','—','—'),
+      row('A','APP','APP – Área de preservação permanente','H',0,0,null,null,ALT(0,0,0,'—'),{F:0,L:0,Fu:0,txt:'—'},P_(0,0,0,0,.9,0,1),'—','—','—'),
+      row('A','RL','Reserva legal','H',0,0,null,null,ALT(0,0,0,'—'),{F:0,L:0,Fu:0,txt:'—'},P_(0,0,0,0,.95,0,1),'—','—','—'),
+      row('A','VN','Vegetação nativa','H',0,0,null,null,ALT(0,0,0,'—'),{F:0,L:0,Fu:0,txt:'—'},P_(0,0,0,0,1,0,1),'—','—','—')]},
+    'ZIP':{art:'121',nome:'Zona de Interesse Público',NI:'—',db:'diurno 50 dB · noturno 45 dB',g5:'1/300 m',cnae:'INFRA; INS',obs:'Áreas verdes e institucionais (ambiental e não residencial).',rows:[
+      row('NR','AVP-L','Áreas verdes de lazer – praças e parques','H',0,2000,null,null,ALT(1,2,8,'2 pav. + teto-jardim · 8 m'),RHj,P_(0,.1,.3,.15,.7,1,.65),'até PGT 2','1/500m2','1/100m2'),
+      row('NR','AVP-V','Áreas verdes – remanescentes do viário','H',0,0,null,null,ALT(1,2,8,'2 pav. + teto-jardim · 8 m'),RHj,P_(0,.1,.3,.1,.8,1,.8),'Micropolos','—','—')]},
+    'ZR':{art:'122',nome:'Zona Residencial',NI:1,db:'diurno 45 dB · noturno 40 dB (NI 1)',g5:'1/300 m',cnae:'AUX; CS1; INFRA; INS',obs:'Tipologias horizontais.',rows:[
+      row('RM','UH','Unifamiliar horizontal','H',10,200,800,null,AH,{F:3,L:0,Fu:1.5,txt:'Frente 3 m · fundos e laterais 1,5 m se janela'},P_(.25,1,2,.7,.15,0,.1),'—','—','—'),
+      row('RM','MH','Multifamiliar horizontal','H',10,250,2500,[20,120],AH,{F:3,L:0,Fu:1.5,txt:'Frente 3 m · laterais 1,5 m se janela'},P_(.25,1,2,.7,.15,0,.1),'—','0,5/UH','—'),
+      row('NR','NRH','Não residencial horizontal','H',10,200,V3(1000,2000,2000),null,ALT(1,3,10,'10 m'),{F:3,L:0,Fu:1.5,txt:'Frente 3 m · laterais 1,5 m se janela'},P_(.25,1,2,.7,.15,0,.1),'Micropolos','1/150m2','—')]},
+    'ZM-1':{art:'123',nome:'Zona Mista 1',NI:1,db:'diurno 45 dB · noturno 40 dB (NI 1); arteriais e coletoras 55/50 dB (NI 2)',g5:'1/200 m',cnae:'AUX; CS1; CS2; I1; INFRA; INS; AGR1',obs:'Horizontal e vertical baixa.',rows:[
+      row('RM','UH','Unifamiliar horizontal','H',10,200,800,null,AH,RHj,P_(.25,1,1,.75,.15,0,.1),'—','—','—'),
+      row('RM','MH','Multifamiliar horizontal','H',10,250,2500,[20,140],AH,RHj,P_(.25,1,1,.75,.15,0,.1),'—','0,5/UH','1/UH'),
+      row('NR','NRH','Não residencial horizontal','H',10,200,V3(1000,2500,5000),null,AH,RHj,P_(.25,1,1,.75,.15,0,.1),V3('Micropolo','até PGT 1','até PGT 1'),'1/150m2','1/300m2'),
+      row('RM','MVB','Multifamiliar vertical baixo','VB',15,300,10000,[100,250],AVB,RV,P_(.5,1,2,.75,.2,.3,.15),'—','0,33/UH','0,5/UH'),
+      row('NR','VB','Não residencial vertical baixo','VB',15,450,V3(1000,2500,5000),null,AVB,RV,P_(.5,1,2,.75,.2,.3,.15),V3('Micropolo','até PGT 1','até PGT 2'),'1/150m2','1/300m2')]},
+    'ZM-2':{art:'124',nome:'Zona Mista 2',NI:2,db:'diurno 55 dB · noturno 50 dB (NI 2); arteriais e coletoras 60/50 dB (NI 3)',g5:'1/150 m',cnae:cnaeZC,obs:'Até vertical média.',rows:[
+      row('RM','UH','Unifamiliar horizontal','H',10,200,500,null,AH,RHj,P_(.25,1,1,.8,.15,0,.1),'—','—','—'),
+      row('RM','MH','Multifamiliar horizontal','H',12,300,2500,[30,150],AH,RHj,P_(.25,1,1,.8,.15,0,.1),'—','—','1/UH'),
+      row('NR','H','Não residencial horizontal','H',10,200,V3(1000,2500,5000),null,AH,RHj,P_(.25,1,1,.8,.15,0,.1),'até PGT 1 (estacionamento obrigatório não computável)','1/150m2','1/300m2'),
+      row('RM','MVB','Multifamiliar vertical baixo','VB',15,500,10000,[100,250],AVB,RV,P_(.5,1,2,.8,.15,.3,.15),'Micropolo (estacionamento não computável)','0,33/UH','0,5/UH'),
+      row('NR','VB','Não residencial vertical baixo','VB',15,500,V3(2500,5000,10000),null,AVB,RV,P_(.5,1,2,.8,.15,.3,.15),V3('Micropolo','até PGT 1','até PGT 2'),'1/150m2','1/100m2'),
+      row('RM','MVM','Multifamiliar vertical médio','VM',15,750,10000,[120,300],AVM,RV,P_(.5,1.5,2.5,.7,.25,.3,.2),'Micropolo (estacionamento não computável)','0,33/UH','0,5/UH'),
+      row('NR','VM','Não residencial vertical médio','VM',15,750,V3(2500,5000,10000),null,AVM,RV,P_(.5,1.5,2.5,.7,.25,.3,.2),V3('Micropolo','até PGT 1','até PGT 2'),'1/300m2','1/200m2')]},
+    'ZC-1':{art:'125',nome:'Zona de Centralidade 1 (Zona Quente)',NI:3,db:'diurno 60 dB · noturno 55 dB (NI 3)',g5:'1/150 m',cnae:cnaeZC,zonaQuente:true,obs:'Zona Quente: empreendimentos de média densidade devem prever pavimento-garagem.',rows:[
+      row('RM','UH','Unifamiliar horizontal','H',12,300,1000,null,AH,RHj,P_(.5,1,1,.7,.2,0,0),'até PGT 3','—','—'),
+      row('NR','H','Não residencial horizontal','H',12,300,3000,null,AH,RHj,P_(.5,1,1,.7,.2,0,0),'até PGT 3','1/150m2','1/30m2'),
+      row('RM','MVB','Multifamiliar vertical baixo','VB',15,500,10000,[100,250],AVB,RV,P_(.5,1,2,.8,.2,.3,.15),'até PGT 3','0,33/UH','0,5/UH'),
+      row('NR','VB','Não residencial vertical baixo','VB',15,500,10000,null,ALT(4,5,18,'até 5 pav.'),RV,P_(.5,1,2,.8,.2,.3,.15),'até PGT 3','1/150m2','1/100m2'),
+      row('RM','MVM','Multifamiliar vertical médio','VM',15,750,10000,[120,300],AVM,RV,P_(.5,1.5,2.5,.7,.25,.3,.2),'até PGT 3','0,33/UH (edifício-garagem)','0,5/UH'),
+      row('NR','VM','Não residencial vertical médio','VM',15,750,10000,null,ALT(6,10,30,'até 10 pav. · 30 m'),RV,P_(.5,1.5,2.5,.7,.25,.3,.2),'até PGT 3','1/300m2 (edifício-garagem)','1/200m2')]},
+    'ZC-2':{art:'126',nome:'Zona de Centralidade 2',NI:4,db:'diurno 65 dB · noturno 60 dB (NI 4)',g5:'1/100 m',cnae:cnaeZC,obs:'Até vertical alta.',rows:zc({})},
+    'ZC-3':{art:'127',nome:'Zona de Centralidade 3',NI:4,db:'diurno 65 dB · noturno 60 dB (NI 4)',g5:'1/100 m',cnae:cnaeZC,obs:'Até vertical altíssima.',rows:zc({vat:true})},
+    'ZAE':{art:'128',nome:'Zona de Atividade Econômica',NI:5,db:'diurno 70 dB · noturno 60 dB (NI 5)',g5:'Especial: 1 por local',cnae:'AUX; CS3; I1; I2; I3; IEXT; INFRA; AGR1; AGR2; INS (CS1 e CS2 só como atividade secundária)',obs:'Somente não residencial.',rows:[
+      row('NR','H','Não residencial horizontal','H',15,1000,null,null,ALT(1,3,30,'3 pav. · 30 m'),RHj,P_(.5,1,2,.75,.2,0,.25),'até PGT 3','—','—'),
+      row('NR','V','Não residencial vertical','VM',15,1000,50000,null,ALT(4,10,100,'4 a 10 pav. · 100 m'),{F:1.5,L:1.5,Fu:1.5,txt:'1,5 m se janela; acima do 3º pav.: frente e fundos 5 m, laterais 3 m',tower:{F:5,L:3,Fu:5}},P_(.5,1.5,3,.6,.25,0,.35),'até PGT 3','—','—')]},
+    'ZIHR':{art:'129',nome:'Zona de Interesse do Hospital Regional',NI:4,db:'diurno 65 dB · noturno 60 dB (NI 4)',g5:'1/100 m',cnae:cnaeZC,obs:'Até vertical alta.',rows:zc({formulaVM:true})}
+  };
+  Object.values(Q).forEach(z=>Object.assign(z,comum));
+  return Q;
+}
+/* ===================== CAMPANHA/MG – PROPOSTA ENCONTRO 10 (não validada) ===================== */
+function buildCampanha(){
+  const P_=(caMin,caBas,caMax,TO,TP,IFP,IArb)=>({caMin,caBas,caMax,TO,TP,IFP,IArb});
+  const ALTC=(pavMin,pav,altM,altTxt)=>({pavMin,pav,altM,altTxt});
+  const row=(uso,sig,nome,cls,fr,lmin,lmax,den,alt,rec,p)=>Object.assign({id:uso+':'+sig,uso,sig,nome,cls,fr:fr||0,lmin:lmin||0,lmax:lmax||null,denMin:den?den[0]:0,denMax:den?den[1]:0},alt,{rec},p,{pgt:'a definir (não especificado na LUOPS)',vAuto:'a definir',vBic:'a definir'});
+  const comumCampanha={fonte:'Proposta de parâmetros — Encontro 10 da LUOPS de Campanha/MG (não validada pelo município)'};
+  const Q={
+    'ZC':{nome:'Zona Central',NI:'—',db:'a definir',g5:'a definir',obs:'Centro consolidado da sede, conforme camada Zoneamento do My Maps. Comercial, serviços e residencial, uso misto consolidado no centro.',rows:[
+      row('RM','ZC','Centro consolidado da sede',"VB",0,0,null,null,ALTC(1,4,null,'até 4 pavimentos (a validar conforme infraestrutura)'),{F:0,L:1.5,Fu:1.5,txt:'frontal reduzido ou nulo, conforme alinhamento predominante; laterais e fundos conforme Código de Obras (adotado 1,5 m nesta simulação)'},P_(0,1.5,2.5,.7,.1,0,0))]},
+    'ZM':{nome:'Zona Mista (áreas 1 a 6)',NI:'—',db:'a definir',g5:'a definir',obs:'Seis áreas mapeadas (ZM 1 a 6), com os mesmos parâmetros sugeridos por ora; a confirmar se alguma delas merece diferenciação. Residencial e comercial ou serviços de baixo impacto, uso misto.',rows:[
+      row('RM','ZM','Zona Mista',"VB",0,0,null,null,ALTC(1,3,null,'até 3 pavimentos'),{F:3,L:1.5,Fu:1.5,txt:'frontal 3 m; laterais e fundos 1,5 m'},P_(0,0.8,1.2,.6,.2,0,0))]},
+    'ZR1':{nome:'Zona Residencial de Baixa Densidade',NI:'—',db:'a definir',g5:'a definir',obs:'Residencial unifamiliar, baixa densidade, conforme camada Zoneamento do My Maps.',rows:[
+      row('RM','ZR1','Residencial unifamiliar de baixa densidade',"H",0,250,null,null,ALTC(1,2,null,'até 2 pavimentos'),{F:5,L:1.5,Fu:1.5,txt:'frontal 5 m; laterais e fundos 1,5 m'},P_(0,0.5,0.8,.5,.25,0,0))]},
+    'ZEIS':{nome:'Zona Especial de Interesse Social',NI:'—',db:'a definir',g5:'a definir',obs:'Habitação de interesse social e regularização fundiária. Possível sobreposição com loteamentos e desmembramentos já mapeados (Vila Reis, Alto Guanabara, Santa Tereza, entre outros), a confirmar. Parâmetros abaixo usam a ZR1 como referência provisória.',rows:[
+      row('RM','ZEIS','Habitação de interesse social',"H",0,0,null,null,ALTC(1,2,null,'até 2 pavimentos, conforme tipologia predominante'),{F:1.5,L:0,Fu:1.5,txt:'flexibilizados, conforme situação consolidada (adotado 1,5 m nesta simulação, exceto onde há empena cega)'},P_(0,0.5,0.8,.5,.25,0,0))]},
+    'ZEP':{nome:'Zona Especial de Proteção',NI:'—',db:'a definir',g5:'a definir',ambiental:true,obs:'Proteção ambiental, paisagística ou patrimonial, usos restritos. Pode dialogar com a área de tombamento e entorno já mapeada em outra camada do projeto.',rows:[
+      row('A','ZEP','Área de proteção ambiental, paisagística ou patrimonial',"H",0,0,null,null,ALTC(0,0,0,'restrito ou vedado'),{F:0,L:0,Fu:0,txt:'ampliados, conforme a área protegida (área não edificável nesta simulação)'},P_(0,0.05,0.05,.05,.7,0,0))]},
+    'ZCS':{nome:'Chácaras e Sítios',NI:'—',db:'a definir',g5:'a definir',obs:'Quatro áreas mapeadas (Trevo, São Bento, Palmela, Primavera), em locais que saíram do perímetro urbano da sede na revisão do macrozoneamento, a confirmar com o município. Residencial unifamiliar e atividades rurais de pequeno porte.',rows:[
+      row('RM','ZCS','Chácaras e sítios',"H",0,2000,null,null,ALTC(1,2,9,'2 pavimentos (até 9 m)'),{F:5,L:3,Fu:3,txt:'frontal 5 m; laterais e fundos 3 m'},P_(0,0.2,0.3,.2,.6,0,0))]},
+    'ZRO':{nome:'Zona de Risco',NI:'—',db:'a definir',g5:'a definir',ambiental:true,obs:'Inclui risco geológico (três trechos de rua) e zona de alagamento (onze áreas, incluindo as antigas CATA 01 a 06). O próprio levantamento no My Maps registra o grau de risco como a definir. Usos restritos, áreas verdes, lazer e estacionamento; vedado uso residencial e institucional sensível.',rows:[
+      row('A','ZRO','Zona de risco (geológico e de alagamento)',"H",0,0,null,null,ALTC(0,0,0,'condicionado a laudo técnico'),{F:0,L:0,Fu:0,txt:'faixa non aedificandi, conforme estudo hidrológico ou geológico (área não edificável nesta simulação)'},P_(0,0,0,.1,.7,0,0))]},
+    'ZDE':{nome:'Zona de Desenvolvimento Econômico',NI:'—',db:'a definir',g5:'a definir',obs:'Segundo núcleo urbano junto ao futuro distrito industrial, com perímetro próprio, conforme camada Zoneamento do My Maps. Industrial, logística, comercial e serviços de apoio; zona não residencial.',rows:[
+      row('NR','ZDE','Zona de desenvolvimento econômico',"VM",0,0,null,null,ALTC(1,6,null,'conforme necessidade operacional, sem limite rígido pré-fixado (nesta simulação, limitado a 6 pavimentos para fins de cálculo)'),{F:5,L:3,Fu:5,txt:'conforme porte e normas ambientais; recuo ampliado para atividades de impacto (adotado 5 · 3 · 5 m nesta simulação)'},P_(0,1.0,2.0,.6,.15,0,0))]}
+  };
+  Object.values(Q).forEach(z=>Object.assign(z,comumCampanha));
+  return Q;
+}
+
+const INFRA = [
+  'Vias/calçadas com ≥ 25% de permeabilidade (obrigatório)','Permeabilidade mínima da zona (obrigatório)','Autonomia energética ≥ 50% renovável',
+  'Tratamento próprio de esgoto','Dispositivos de retenção e infiltração','Biovaleta','Jardim de chuva','Bacia de retenção verde',
+  'Reaproveitamento de águas pluviais','Compostagem de resíduos orgânicos','Reciclagem de resíduos inorgânicos','Teto-jardim',
+  'Paredes verdes','Materiais sustentáveis','Arborização intralote ou na calçada'
+];
+const UHFAIXA = {ST:[15,40],'1D':[30,70],'2D':[45,150],'3D':[60,300],'4D':[70,400]};
+const PORTE = {P:{d:4,a:12.5},M:{d:7,a:38.5},G:{d:10,a:78.5}};
+
+/* ===================== ESTADO ===================== */
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clone = o => JSON.parse(JSON.stringify(o));
+let quadros = {};
+function cidadeAtual(){ const c=$('cidade').value; return c==='Outro município' ? ($('cidadeOutra').value.trim()||'Outro município') : c; }
+function quadroPadrao(c){ return c==='Teófilo Otoni' ? buildTeofilo() : c==='Campanha/MG' ? buildCampanha() : clone(BASE); }
+function quadroDe(c){ if(!quadros[c]){ quadros[c] = store.get('luops-q2-'+c) || quadroPadrao(c); } assinarQuadroAPI(c); return quadros[c]; }
+function salvarQuadro(c){ store.set('luops-q2-'+c, quadros[c]); salvarQuadroAPI(c); }
+/* ---------- edição compartilhada do quadro, via backend próprio (API_BASE), independente do Claude ---------- */
+const API_BASE = (window.LUOPS_API_BASE || '/api');
+const quadroPolling = new Set();
+let salvarQuadroTimer=null, salvarQuadroFila=new Set();
+function salvarQuadroAPI(c){
+  salvarQuadroFila.add(c);
+  clearTimeout(salvarQuadroTimer);
+  salvarQuadroTimer=setTimeout(async()=>{
+    const pend=[...salvarQuadroFila]; salvarQuadroFila.clear();
+    for(const cidade of pend){
+      try{ await fetch(`${API_BASE}/quadro`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({cidade,quadro:quadros[cidade]})}); }
+      catch(e){ console.error('Falha ao salvar quadro no servidor',e); }
+    }
+  },400);
+}
+async function carregarQuadroAPI(c){
+  try{
+    const res=await fetch(`${API_BASE}/quadro?cidade=${encodeURIComponent(c)}`);
+    if(!res.ok) return;
+    const data=await res.json();
+    if(data && data.quadro){
+      quadros[c]=data.quadro; store.set('luops-q2-'+c,data.quadro);
+      if(c===cidadeAtual()){ if($('auto').checked) sugerir(); render(); }
+      if($('cidadeQ') && $('cidadeQ').value===c) renderQuadro();
+    }
+  }catch(e){ /* sem servidor disponível; segue com o valor local/padrão */ }
+}
+function assinarQuadroAPI(c){
+  if(quadroPolling.has(c)) return;
+  quadroPolling.add(c);
+  carregarQuadroAPI(c);
+  setInterval(()=>carregarQuadroAPI(c),15000);
+}
+async function initQuadroDB(){
+  Object.keys(quadros).forEach(assinarQuadroAPI);
+  assinarQuadroAPI(cidadeAtual());
+}
+const temRows = Z => Array.isArray(Z.rows);
+const rowDe = (Z,tip) => Z.rows.find(x=>x.id===tip) || Z.rows[0];
+function clsDe(Z,tip){
+  if(temRows(Z)){ const R=rowDe(Z,tip); return {k:R.cls,nome:CLSNOME[R.cls],pavMin:R.pavMin,pav:R.pav,alt:R.altM||null,altTxt:R.altTxt}; }
+  const k=tipClass(tip); return Object.assign({k},CLS[k],{altTxt:k==='H'?'3 pav. e 10 m':'até '+CLS[k].pav+' pav.'});
+}
+function via(){ return $('via').value; }
+function porVia(v){ if(v===null||v===undefined) return null; return typeof v==='object' ? v[via()] : v; }
+function efetivo(Z,tip){
+  if(!temRows(Z)) return Z;
+  const R=rowDe(Z,tip);
+  return Object.assign({},Z,{caMin:R.caMin,caBas:R.caBas,caMax:R.caMax,TO:R.TO,TP:R.TP,IFP:R.IFP,IArb:R.IArb,IFA:0,denMin:R.denMin,denMax:R.denMax,pgt:porVia(R.pgt),row:R});
+}
+function ipvMinDe(Z,uso){ return Z.ipv ? Z.ipv[uso] : (uso==='R'?.4:uso==='NR'?.8:.6); }
+
+const fmt = (n,d=1) => (isFinite(n)?n:0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fm2 = n => fmt(n,0)+' m²';
+const pct = (n,d=1) => fmt(n*100,d)+'%';
+const num = id => { const v=parseFloat($(id).value); return isFinite(v)?v:0; };
+
+/* ===================== INICIALIZAÇÃO DO FORM ===================== */
+function fillSelect(sel, items, keep){
+  const prev = sel.value;
+  sel.innerHTML = items.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  if(keep && items.some(([v])=>v===prev)) sel.value = prev;
+}
+function usosDaZona(Z){
+  if(temRows(Z)){ const u=new Set(); Z.rows.forEach(r=>{ if(r.uso==='RM'){u.add('R');u.add('M');} else u.add(r.uso); }); return ['R','M','NR','A'].filter(x=>u.has(x)); }
+  const u=new Set(Object.keys(Z.hTip)); Z.vUsos.forEach(x=>u.add(x)); return ['R','NR','M'].filter(x=>u.has(x)); }
+function tipsDe(Z,uso){
+  if(temRows(Z)) return Z.rows.filter(r=>r.uso===(uso==='R'||uso==='M'?'RM':uso)).map(r=>r.id);
+  const t=[...(Z.hTip[uso]||[])];
+  if(Z.vUsos.includes(uso)) for(let i=0;i<Z.vMax;i++) t.push(VPREF[uso]+VORD[i]);
+  return t;
+}
+const USONOME = {R:'Residencial',NR:'Não residencial',M:'Misto',A:'Ambiental'};
+function refreshZonaList(){
+  const Q=quadroDe(cidadeAtual()); const prev=$('zona').value; const ks=Object.keys(Q);
+  fillSelect($('zona'), ks.map(k=>[k,`${k} · ${Q[k].nome}`]));
+  $('zona').value = ks.includes(prev) ? prev : (ks.find(k=>/ZM-?2/.test(k)) || ks.find(k=>!Q[k].ambiental) || ks[0]);
+}
+function refreshZona(){
+  const Q = quadroDe(cidadeAtual());
+  const Z = Q[$('zona').value];
+  fillSelect($('uso'), usosDaZona(Z).map(u=>[u,USONOME[u]]), true);
+  refreshTip();
+  $('zonaInfo').textContent = `${Z.nome} · ${Z.obs}`;
+}
+function refreshTip(){
+  const Z = quadroDe(cidadeAtual())[$('zona').value];
+  const tips = tipsDe(Z,$('uso').value);
+  fillSelect($('tip'), tips.map(t=>[t, temRows(Z) ? (()=>{const R=rowDe(Z,t); return R.sig+' · '+R.nome;})() : (TIPNOMES[t]||t)]), true);
+  refreshPav();
+}
+function refreshPav(){
+  const c = clsDe(quadroDe(cidadeAtual())[$('zona').value], $('tip').value);
+  const items=[['0','Automático (máximo permitido)']];
+  for(let i=c.pavMin;i<=c.pav;i++) items.push([String(i),i+' pav.']);
+  fillSelect($('pav'), items, true);
+  $('ptT').value = $('uso').value==='R' ? 3 : 4.5;
+}
+function init(){
+  $('rodape').dataset.orig = $('rodape').innerHTML;
+  fillSelect($('cidade'), CIDADES.map(c=>[c,rotCidade(c)]));
+  $('cidade').value='Campanha/MG';
+  refreshZonaList();
+  $('zona').value='ZM';
+  $('via').addEventListener('change',onChange);
+  $('infraList').innerHTML = INFRA.map((t,i)=>`<label class="check"><input type="checkbox" id="inf${i}" ${[0,1,4,6,8,14].includes(i)?'checked':''}> ${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][i]}. ${t}</label>`).join('');
+  refreshZona();
+  $('uso').value='M'; refreshTip(); $('tip').value='RM:ZM'; refreshPav();
+  sugerir(); render();
+  // eventos
+  $('cidade').addEventListener('change',()=>{ $('cidadeOutraBox').hidden = $('cidade').value!=='Outro município'; refreshZonaList(); refreshZona(); sugerir(); render(); });
+  $('cidadeOutra').addEventListener('input',()=>{ refreshZonaList(); refreshZona(); render(); });
+  $('zona').addEventListener('change',()=>{ refreshZona(); sugerir(); render(); });
+  $('uso').addEventListener('change',()=>{ refreshTip(); sugerir(); render(); });
+  $('tip').addEventListener('change',()=>{ refreshPav(); sugerir(); render(); });
+  $('area').addEventListener('change',()=>{ const t=num('testada')||1; $('prof').value = +(num('area')/t).toFixed(2); onChange(); });
+  ['testada','prof'].forEach(id=>$(id).addEventListener('input',()=>{ $('area').value = +(num('testada')*num('prof')).toFixed(1); onChange(); }));
+  document.querySelectorAll('aside input:not(#area):not(#testada):not(#prof):not(#cidadeOutra), #pav, #uhTipo').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', onChange));
+  $('auto').addEventListener('change',()=>{ lockAuto(); onChange(); });
+  $('btnSugerir').addEventListener('click',()=>{ $('auto').checked=true; lockAuto(); sugerir(true); render(); flash('toast1','Projeto ajustado aos mínimos'); });
+  $('btnCopiar').addEventListener('click',copiarResultado);
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>abrir(b.dataset.view)));
+  window.addEventListener('hashchange',()=>abrir((location.hash||'#simulador').slice(1),true));
+  if(location.hash) abrir(location.hash.slice(1),true);
+  lockAuto();
+}
+function onChange(){ if($('auto').checked) sugerir(); render(); }
+function lockAuto(){ const a=$('auto').checked; ['aP','aM','aG','fruicao','fachada','semMuro'].forEach(id=>$(id).disabled=a); }
+function flash(id,msg){ $(id).textContent=msg; setTimeout(()=>$(id).textContent='',2600); }
+function abrir(v,fromHash){
+  if(!['simulador','quadro','conceitos','crm'].includes(v)) v='simulador';
+  document.querySelectorAll('.view').forEach(s=>s.hidden = s.id!=='view-'+v);
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.view===v));
+  if(!fromHash) history.replaceState(null,'','#'+v);
+  if(v==='quadro') renderQuadro();
+  if(v==='crm') renderCRM();
+}
+
+/* ===================== SUGESTÃO (preenche o projeto) ===================== */
+function sugerir(forceRecuos){
+  const Q = quadroDe(cidadeAtual()); const Z0 = Q[$('zona').value];
+  const uso=$('uso').value, tip=$('tip').value; const Z=efetivo(Z0,tip); const cls=clsDe(Z0,tip).k;
+  if(uso==='A') return;
+  // recuos mínimos legais: faces com aberturas 1,5 m (frontal sempre tem aberturas – art. 71, I)
+  if(forceRecuos && Z.row){ const rc=Z.row.rec;
+    if(num('recF')<rc.F) $('recF').value=rc.F; if(num('recFu')<rc.Fu) $('recFu').value=rc.Fu; if(cls!=='H' && num('recL')<rc.L) $('recL').value=rc.L; }
+  if(forceRecuos){
+    if(num('recF')<1.5) $('recF').value=1.5;
+    if(num('recFu')<1.5) $('recFu').value=1.5;
+    if(cls!=='H'){ if(num('recL')<1.5) $('recL').value=1.5; }
+  }
+  if(!$('auto').checked) return;
+  const T=num('testada'), P=num('prof'), AT=T*P;
+  const nr = uso!=='R';
+  $('fruicao').checked = Z.row ? Z.IFP>0 : (nr && Z.IFP>0);
+  const wB = Math.max(0,T-2*num('recL'));
+  $('fachada').value = nr && Z.IFA>0 ? Math.ceil(wB*Math.max(Z.IFA,.7)*2)/2 : 0;
+  const ipvMin = ipvMinDe(Z,uso);
+  $('semMuro').value = Math.max(ipvMin*T, Math.min(T, uso==='R'? T*.5 : T)).toFixed(1)*1;
+  // árvores: atingir IArb mínimo com o menor número de mudas que caibam no lote
+  const need = (Z.iarbIsento && AT<Z.iarbIsento) ? 0 : Z.IArb*AT;
+  let g=0,m=0,p=0;
+  if(need>0){
+    if(AT>=1500){ g=Math.floor(need/78.5); let r=need-g*78.5; m=Math.floor(r/38.5); r-=m*38.5; p=Math.ceil(r/12.5); }
+    else if(AT>=300){ m=Math.floor(need/38.5); let r=need-m*38.5; p=Math.ceil(r/12.5); if(p>=3){m++;p=0;} }
+    else { p=Math.ceil(need/12.5); }
+  }
+  if(Z.arv250 && need>0){ const mn=Math.max(1,Math.ceil(AT/250)); const tot=p+m+g+num('cP')+num('cM')+num('cG'); if(tot<mn) p+=mn-tot; }
+  $('aP').value=p; $('aM').value=m; $('aG').value=g;
+}
+
+/* ===================== CÁLCULO ===================== */
+function calcular(){
+  const cidade=cidadeAtual(); const Q=quadroDe(cidade); const zk=$('zona').value; const Z0=Q[zk];
+  const uso=$('uso').value, tip=$('tip').value; const Z=efetivo(Z0,tip); const C=clsDe(Z0,tip); const cls=C.k; const RW=Z.row||null;
+  const T=num('testada'), P=num('prof'), AT=T*P;
+  const F=num('recF'), L=num('recL'), Fu=num('recFu');
+  const ptT=num('ptT')||3, ptP=num('ptP')||3;
+  const r={cidade,zk,Z,uso,tip,cls,C,T,P,AT,F,L,Fu,ptT,ptP,RW,tipSig:RW?RW.sig:tip,erros:[],avisos:[]};
+  if(uso==='A'||(Z0.ambiental)){ r.erros.push(`${Z0.nome}: área não edificável. Parâmetros da tipologia ${RW?RW.sig:''}: TP mínima ${pct(Z.TP,0)} e IArb ${pct(Z.IArb,0)}. Sonoro: ${Z.db}.`); r.invalido=true; return r; }
+  if(RW && (RW.caMax||0)<=0){ r.erros.push('Esta tipologia não tem coeficiente de aproveitamento no quadro.'); r.invalido=true; return r; }
+  const wB=T-2*L, dMax=P-F-Fu;
+  if(wB<=1||dMax<=1){ r.erros.push('Os recuos informados não deixam área edificável no lote. Reduza os recuos ou aumente o lote.'); r.invalido=true; return r; }
+  const capFoot = Math.min(Z.TO*AT, wB*dMax);
+  const tw = RW&&RW.rec.tower ? RW.rec.tower : {F:4,L:3,Fu:4};
+  const formula = !!(RW&&RW.rec.formula);
+  const alt = n => ptT + (n-1)*ptP;
+  const rec4 = n => { const rf = formula ? Math.max(0,(alt(n)-6)/10) : 0; return {F2:Math.max(F,tw.F,rf), L2:Math.max(L,tw.L,rf), Fu2:Math.max(Fu,tw.Fu,rf), rf}; };
+  const caMaxA = Z.caMax*AT;
+  // geometria para n pavimentos: projeção reduzida até caber no CA máximo
+  const geo = n => {
+    let dB = capFoot/wB, g; const {F2,L2,Fu2,rf}=rec4(n); const wT=T-2*L2;
+    for(let k=0;k<8;k++){
+      const Abase=wB*dB, yT0=F2, yT1=Math.min(F+dB,P-Fu2), dT=yT1-yT0, Atorre=(wT>0&&dT>0)?wT*dT:0;
+      const Ac=Abase*Math.min(n,3)+Atorre*Math.max(n-3,0);
+      g={dB,Abase,yT0,yT1,dT,Atorre,Ac,F2,L2,Fu2,wT,rf};
+      if(Ac<=caMaxA+0.5) break;
+      dB = dB*caMaxA/Ac;
+    }
+    return g;
+  };
+  let nAuto=1, best=geo(1), limite='gabarito';
+  for(let n=2;n<=C.pav;n++){
+    if(C.alt && alt(n)>C.alt+1e-6){ limite=`altura de ${fmt(C.alt,0)} m`; break; }
+    const g=geo(n);
+    if(n>3 && g.Atorre<=0){ limite='recuos da torre'; break; }
+    if(g.Ac < best.Ac*0.99){ limite='CA'; break; }
+    if(g.Ac > best.Ac*1.01 || (nAuto < C.pavMin && g.Ac >= best.Ac*0.99)){ nAuto=n; best=g; } else limite='CA';
+  }
+  if(nAuto===C.pav && Math.abs(best.Ac-caMaxA)<1) limite='CA e gabarito';
+  else if(nAuto<C.pav && limite==='gabarito') limite='CA';
+  const nSel=parseInt($('pav').value)||0;
+  const n = nSel||nAuto;
+  const G = nSel? geo(n) : best;
+  const {dB,Abase,yT0,yT1,dT,Atorre,F2,L2,Fu2,wT,rf}=G; r.rf=rf; r.formula=formula; r.tw=tw;
+  const area = () => G.Ac;
+  Object.assign(r,{wB,dB,Abase,F2,L2,Fu2,wT,dT,yT0,yT1,Atorre,n,nAuto,limite,caMaxA});
+  r.Ac=G.Ac; r.CA=r.Ac/AT; r.TO=Abase/AT; r.H=alt(n);
+  r.gabH = C.alt || (C.pav*ptP + (ptT-ptP));
+  if(n<C.pavMin) r.avisos.push(`Com ${n} pavimento(s) a edificação não atinge a tipologia ${r.tipSig}, que exige ao menos ${C.pavMin} pav. O fator limitante é: ${limite}.`);
+  if(n>3 && Atorre<=0) r.erros.push(`O lote não comporta a torre com os recuos exigidos acima do 3º pavimento (frente/fundos ${fmt(tw.F)} m, laterais ${fmt(tw.L)} m${formula?', ou a fórmula (H − 6) ÷ 10':''}).`);
+  if(Z0.zonaQuente && /^(MVM|VM)$/.test(r.tipSig)) r.avisos.push('Zona Quente: empreendimento de média densidade deve prever pavimento-garagem.');
+  if(Z.ptMin && ptP < (($('his').checked)?2.5:Z.ptMin)-1e-6) r.avisos.push(`Pé-direito tipo abaixo do mínimo de ${fmt($('his').checked?2.5:Z.ptMin,2)} m (notas 7 e 15 do quadro).`);
+  // uso por pavimento
+  const unifam = RW ? RW.sig==='UH' : UNI.includes(tip);
+  r.areaNR = uso==='NR'? r.Ac : uso==='M'? Abase : 0;
+  r.areaR = r.Ac - r.areaNR;
+  if($('auto').checked && !unifam && uso!=='NR'){
+    const AT_=AT, bonus_=$('his').checked?1.5:$('hmp').checked?1.25:1, mx=Math.floor(Z.denMax*bonus_*AT_/1e4), mn=Math.ceil(Z.denMin*AT_/1e4);
+    const resA = r.Ac - (uso==='M'? Abase : 0); let a=num('uhArea')||60; const est=Math.floor(resA*.85/a);
+    if(mx>0 && est>mx) a=Math.ceil(resA*.85/mx); else if(mn>0 && est<mn && mn>0) a=Math.max(15,Math.floor(resA*.85/mn));
+    const fx=UHFAIXA[$('uhTipo').value]; if(a>fx[1]){ const k=Object.keys(UHFAIXA).find(k=>a>=UHFAIXA[k][0]&&a<=UHFAIXA[k][1]&&UHFAIXA[k][0]>=fx[0]); if(k) $('uhTipo').value=k; }
+    $('uhArea').value=a;
+  }
+  const uhA = num('uhArea')||60;
+  r.UH = uso==='NR'?0 : unifam? 1 : Math.max(r.areaR>0?1:0, Math.floor(r.areaR*0.85/uhA));
+  r.uhA=uhA; r.uhTipo=$('uhTipo').value;
+  r.den = r.UH/(AT/1e4);
+  const bonus = $('his').checked ? 1.5 : $('hmp').checked ? 1.25 : 1;
+  r.bonus = bonus; r.denMaxEf = Z.denMax*bonus;
+  r.uhMax = Math.floor(r.denMaxEf*AT/1e4); r.uhMin = Math.ceil(Z.denMin*AT/1e4);
+  if(RW){ const qm=Z.denMin*AT/1e4, qx=r.denMaxEf*AT/1e4; if(qm>0&&qm<1) r.uhMin=1; if(qx>0&&qx<1) r.uhMax=1; }
+  // térreo – áreas livres
+  const fru = $('fruicao').checked && (RW ? Z.IFP>0 : uso!=='R');
+  const multi = !unifam && uso!=='NR';
+  const publico = !!(RW && Z.IFP>=0.99);
+  const acessoLat = $('acessoLat').checked && L>=2.5 && !publico;
+  const zonas=[]; // {x,y,w,h,tipo:'perm'|'pav'|'fru'|'fruv', rot}
+  const add=(x,y,w,h,tipo,rot)=>{ if(w>0.05&&h>0.05) zonas.push({x,y,w,h,tipo,rot}); };
+  // faixa frontal (y=0 junto à rua)
+  if(fru){ const wc=Math.min(T*0.25, Math.max(2,T-L-Math.min(T*.75,T))); const wv=Math.max(T*0.22,1.5);
+    add(0,0,T-wv,F,'fru','fruição pública'); add(T-wv,0,wv,F,'fruv','canteiro');
+  } else {
+    const wa = Math.min(acessoLat? Math.max(L,3):3, T*0.4);
+    add(0,0,wa,F,'pav','acesso'); add(wa,0,T-wa,F,'perm','jardim');
+  }
+  // laterais
+  add(0,F,L,dMax, acessoLat?'pav':'perm', acessoLat?'acesso veículos':'jardim lateral');
+  add(T-L,F,L,dMax,'perm','jardim lateral');
+  // atrás da projeção, dentro da área edificável
+  add(L,F+dB,wB,dMax-dB,'perm','área livre');
+  // fundos
+  if(publico) add(0,P-Fu,T,Fu,'perm','jardim');
+  else if(multi||uso==='NR'){ const wl=Math.min(T*0.35,T); add(0,P-Fu,wl,Fu,'pav', multi?'lazer':'pátio'); add(wl,P-Fu,T-wl,Fu,'perm','jardim'); }
+  else add(0,P-Fu,T,Fu,'perm','quintal');
+  // fruição além do recuo frontal: jardins abertos ao público até atingir o IFP (podem sobrepor a área permeável)
+  if(fru){ let a=zonas.filter(z=>z.tipo==='fru'||z.tipo==='fruv').reduce((s,z)=>s+z.w*z.h,0);
+    const alvo=Z.IFP*AT;
+    zonas.filter(z=>z.tipo==='perm'&&z.y>=F-0.01).sort((p,q)=>q.w*q.h-p.w*p.h).forEach(z=>{ if(a<alvo-0.5){ z.fruX=true; a+=z.w*z.h; } }); }
+  if(publico && fru) zonas.forEach(z=>{ if(z.tipo==='perm') z.fruX=true; });
+  r.zonas=zonas; r.publico=publico;
+  r.Aperm = zonas.filter(z=>z.tipo==='perm'||z.tipo==='fruv').reduce((s,z)=>s+z.w*z.h,0);
+  r.Afru = fru ? zonas.filter(z=>z.tipo==='fru'||z.tipo==='fruv'||z.fruX).reduce((s,z)=>s+z.w*z.h,0) + (publico? Abase:0) : 0;
+  r.Apav = zonas.filter(z=>z.tipo==='pav'||z.tipo==='fru').reduce((s,z)=>s+z.w*z.h,0);
+  r.TP = r.Aperm/AT; r.IFP = r.Afru/AT; r.fru=fru; r.multi=multi;
+  r.areaVerdeLazer = zonas.filter(z=>z.rot==='lazer'||z.rot==='área livre'||(z.y>=P-Fu-0.01&&z.tipo==='perm')).reduce((s,z)=>s+z.w*z.h,0);
+  // arborização
+  const ar={P:num('aP'),M:num('aM'),G:num('aG')}, ca={P:num('cP'),M:num('cM'),G:num('cG')};
+  r.arv=ar; r.arvC=ca;
+  r.AArb = ['P','M','G'].reduce((s,k)=>s+(ar[k]+ca[k])*PORTE[k].a,0);
+  r.IArb = r.AArb/AT;
+  r.nArv = ['P','M','G'].reduce((s,k)=>s+ar[k]+ca[k],0);
+  r.arvMin = Z.arv250 ? Math.max(1,Math.ceil(AT/250)) : 0;
+  // fachada ativa e permeabilidade visual
+  r.fachada = Math.min(num('fachada'), wB); r.IFA = wB>0? r.fachada/wB : 0;
+  r.semMuro = Math.min(num('semMuro'),T); r.IPV = r.semMuro/T;
+  r.ipvMin = ipvMinDe(Z,uso);
+  r.iarbIsento = !!(Z.iarbIsento && AT<Z.iarbIsento);
+  r.via = via(); r.pgtTxt = Z.pgt; r.lmaxEf = RW ? porVia(RW.lmax) : null;
+  // vagas
+  r.his=$('his').checked; r.eixo=$('eixo').checked;
+  r.hmp=$('hmp').checked;
+  if(RW){
+    const taxa=(txt,base,porUH)=>{ if(!txt||txt==='—') return null; let m=txt.match(/([\d,]+)\s*\/\s*UH/); if(m&&porUH) return Math.ceil(r.UH*parseFloat(m[1].replace(',','.'))); m=txt.match(/1\s*\/\s*([\d.]+)\s*m2/); if(m&&base>0) return Math.ceil(base/parseFloat(m[1].replace('.',''))); return null; };
+    const resid = uso!=='NR';
+    r.vagasTxt = RW.vAuto; r.bicTxt = RW.vBic;
+    if(resid && (r.eixo)) r.vagas = 0;
+    else if(resid && (r.his||r.hmp)){ r.vagas = Math.max(Math.ceil(r.UH*.05),3); r.vagasNota='HIS/HMP: sem mínimo; visitantes 5% das UH ou 3 (nota 13)'; }
+    else { const v=taxa(RW.vAuto, uso==='NR'?r.Ac:0, resid); r.vagas = v; }
+    r.bic = taxa(RW.vBic, uso==='NR'?r.Ac:0, resid);
+  } else
+  if(multi && uso!=='NR'){ if(r.his||r.eixo){ r.vagas=0; } else { const v=Math.ceil(r.UH/3); r.vagasMor=v; r.vagasVis=Math.max(Math.ceil(v*.05),3); r.vagas=v+r.vagasVis; } }
+  // infraestrutura verde
+  r.infra = INFRA.map((_,i)=>$('inf'+i).checked);
+  r.infraN = r.infra.filter(Boolean).length;
+  r.infraMin = Z.infraN || (Z.infraMin ? Math.ceil(Z.infraMin*INFRA.length) : 6);
+  r.infra[1] = r.infra[1]; // item II depende da TP real
+  return r;
+}
+
+/* ===================== LINHAS DO QUADRO ===================== */
+function src(Z,k){
+  if(Z.row){ const meta=CIDADE_META[cidadeAtual()]||{}; return `<span class="src ${meta.fonteCls||'m'}">${meta.fonteTag||'Quadro 2'}</span>`; }
+  return Z.m && Z.m.includes(k) ? '<span class="src m">minuta</span>' : '<span class="src s">referência</span>';
+}
+function linhas(r){
+  const Z=r.Z, L=[]; const nr=r.uso!=='R';
+  const st=(ok,warn)=> ok? 'ok' : (warn?'warn':'bad');
+  // CA
+  let caSt = r.CA>Z.caMax+1e-3 ? 'bad' : (r.CA<Z.caMin-1e-3 ? 'bad' : (r.CA>Z.caBas+1e-3?'warn':'ok'));
+  let caNota = `${r.n} pav. · ${fm2(r.Ac)} ÷ ${fm2(r.AT)}`;
+  if(r.CA>Z.caBas+1e-3 && r.CA<=Z.caMax+1e-3) caNota += ` · ${fm2(r.Ac-Z.caBas*r.AT)} acima do básico: outorga onerosa`;
+  if(r.CA<Z.caMin-1e-3) caNota += ' · abaixo do mínimo: imóvel subutilizado';
+  L.push({tag:'CA',c:'',nome:'Coeficiente de aproveitamento',exig:`mín. ${fmt(Z.caMin,2)} · bás. ${fmt(Z.caBas,1)} · máx. ${fmt(Z.caMax,1)}`+src(Z,'caMax'),sub:`máx. ${fm2(r.caMaxA)}`,proj:`<b>${fmt(r.CA,2)}</b>`,nota:caNota,st:caSt});
+  L.push({tag:'TO',c:'',nome:'Taxa de ocupação',exig:`máx. ${pct(Z.TO,0)}`+src(Z,'TO'),sub:`= ${fm2(Z.TO*r.AT)}`,proj:`<b>${pct(r.TO)}</b>`,nota:`projeção ${fmt(r.wB)} × ${fmt(r.dB)} m = ${fm2(r.Abase)}`,st:st(r.TO<=Z.TO+1e-4)});
+  L.push({tag:'TP',c:'',nome:'Taxa de permeabilidade',exig:`mín. ${pct(Z.TP,0)}`+src(Z,'TP'),sub:`= ${fm2(Z.TP*r.AT)}`,proj:`<b>${pct(r.TP)}</b>`,nota:`${fm2(r.Aperm)} de jardins, canteiros e quintal`,st:st(r.TP>=Z.TP-1e-4)});
+  const hOk = !(r.C.alt && r.H>r.C.alt+1e-6) && r.n<=r.C.pav;
+  L.push({tag:'GA',c:'oc',nome:'Gabarito',exig:`${r.C.nome}: ${r.RW?r.RW.altTxt:('até '+r.C.pav+' pav.'+(r.C.alt?' e 10 m':''))}`+src(Z,'GA'),sub:r.RW?'térreo conta como pavimento (nota 5)':'',proj:`<b>${r.n} pav. · ${fmt(r.H)} m</b>`,nota: r.n<r.C.pav?`limitado por ${r.limite}`:'no limite da tipologia',st:st(hOk && r.n>=r.C.pavMin, hOk)});
+  const rc = r.RW ? r.RW.rec : {F:1.5,L:r.cls==='H'?0:1.5,Fu:1.5};
+  const recOk = r.F>=rc.F-1e-6 && r.Fu>=rc.Fu-1e-6 && (r.cls==='H' || r.L>=Math.max(rc.L,1.5)-1e-6);
+  let recNota = r.cls==='H' ? (r.L<1.5?'laterais < 1,5 m só com empena cega':'faces com aberturas ≥ 1,5 m') : `torre (4º pav. em diante): ${fmt(r.F2)} · ${fmt(r.L2)} · ${fmt(r.Fu2)} m`+(r.formula?` · fórmula (${fmt(r.H)} − 6) ÷ 10 = ${fmt(r.rf,2)} m`:'');
+  L.push({tag:'RE',c:'oc',nome:'Recuos',exig:r.RW? r.RW.rec.txt : (r.cls==='H'?'≥ 1,5 m em faces com aberturas':'1,5 m até 3º pav.; 4 · 3 · 4 m acima'),sub:r.RW?'Quadro 2 e nota 3':'',proj:`<b>${fmt(r.F)} · ${fmt(r.L)} · ${fmt(r.Fu)} m</b>`,nota:recNota+' (frontal · lateral · fundos)',st:st(recOk, r.cls==='H'&&r.F>=1.5)});
+  const qtd = ['P','M','G'].map(k=>r.arv[k]+r.arvC[k]);
+  if(r.iarbIsento || (Z.row && Z.IArb<=0)) L.push({tag:'IArb',c:'',nome:'Índice de arborização',exig:r.iarbIsento?'não exigido em lotes abaixo de 300 m²':'não exigido nesta tipologia',sub:r.iarbIsento?'nota 16 do quadro':'',proj:`<b>${pct(r.IArb)}</b>`,nota:`${fm2(r.AArb)} de copa`,st:'na'}); else
+  L.push({tag:'IArb',c:'',nome:'Índice de arborização',exig:`mín. ${pct(Z.IArb,0)} de copa`+(r.arvMin?` e ${r.arvMin} árvore(s)`:'')+src(Z,'IArb'),sub:`= ${fm2(Z.IArb*r.AT)}`,proj:`<b>${pct(r.IArb)}</b>`,nota:`${qtd[0]} peq. + ${qtd[1]} méd. + ${qtd[2]} gr. = ${fm2(r.AArb)}`+(r.arvMin?` · 1 árvore a cada 250 m²`:''),st:st(r.IArb>=Z.IArb-1e-4 && r.nArv>=r.arvMin)});
+  if((Z.row ? Z.IFP>0 : nr && Z.IFP>0)) L.push({tag:'IFP',c:'am',nome:'Fruição pública',exig:`mín. ${pct(Z.IFP,0)}`+src(Z,'IFP'),sub:`= ${fm2(Z.IFP*r.AT)}`,proj:`<b>${pct(r.IFP)}</b>`,nota:r.fru?`${fm2(r.Afru)} abertos ao público${r.zonas.some(z=>z.fruX)?' (recuo frontal e jardins)':' no recuo frontal'}, acesso ≥ 3 m`:'área de fruição não destinada',st:st(r.IFP>=Z.IFP-1e-4)});
+  else L.push({tag:'IFP',c:'am',nome:'Fruição pública',exig:'não exigido',sub:Z.row?'tipologia sem índice no quadro':nr?'zona sem índice':'uso residencial',proj:'—',nota:'',st:'na'});
+  if(nr && Z.IFA>0) L.push({tag:'IFA',c:'az',nome:'Fachada ativa',exig:`mín. ${pct(Z.IFA,0)} da fachada do térreo`+src(Z,'IFA'),sub:'',proj:`<b>${pct(r.IFA,0)}</b>`,nota:`${fmt(r.fachada)} m de vitrines em ${fmt(r.wB)} m de fachada`,st:st(r.IFA>=Z.IFA-1e-4)});
+  else L.push({tag:'IFA',c:'az',nome:'Fachada ativa',exig:'não exigido',sub:Z.row?'o quadro não traz IFA':nr?'zona sem índice':'uso residencial',proj:'—',nota:'',st:'na'});
+  L.push({tag:'IPV',c:'az',nome:'Permeabilidade visual',exig:`mín. ${pct(r.ipvMin,0)} (uso ${USONOME[r.uso].toLowerCase()})`+(Z.row?'<span class="src m">lei</span>':'<span class="src m">minuta</span>'),sub:Z.row?'a nota 6 da tabela traz outros percentuais':'',proj:`<b>${pct(r.IPV,0)}</b>`,nota:`${fmt(r.semMuro)} m de testada sem muro`,st:st(r.IPV>=r.ipvMin-1e-4)});
+  if(r.uso!=='NR' && Z.denMax>0){
+    const ok = r.UH<=r.uhMax && r.UH>=r.uhMin;
+    L.push({tag:'DEN',c:'az',nome:'Densidade habitacional',exig:`${fmt(Z.denMin,0)} a ${fmt(Z.denMax,0)} UH/ha`+(r.bonus>1?` (+${fmt((r.bonus-1)*100,0)}% ${r.his?'HIS':'HMP'})`:'')+src(Z,'denMax'),sub:`${r.uhMin} a ${r.uhMax} UH neste lote`+(Z.row?' (mín. arredonda para cima, máx. para baixo)':''),proj:`<b>${fmt(r.den,0)} UH/ha</b>`,nota:`${r.UH} unidade(s) em ${fmt(r.AT/1e4,3)} ha`+(r.den>Z.denMax?` · aumente a área média para ≥ ${fmt(Math.ceil(r.areaR*.85/Math.max(r.uhMax,1)),0)} m²`:''),st:st(ok)});
+  } else L.push({tag:'DEN',c:'az',nome:'Densidade habitacional',exig:'não se aplica',sub:'',proj:'—',nota:'',st:'na'});
+  if(!(r.RW? r.RW.sig==='UH' : UNI.includes(r.tip)) && r.uso!=='NR' && !(r.RW&&r.RW.denMax<=0)){
+    let [a,b]=UHFAIXA[r.uhTipo]; if(Z.uhMin){ a=Z.uhMin[r.uhTipo]; b=Infinity; } const ok=r.uhA>=a&&r.uhA<=b;
+    L.push({tag:'UH',c:'az',nome:'Área da unidade',exig:(Z.uhMin?`mín. ${a} m²`:`${a} a ${b} m²`)+(Z.uhMin?'<span class="src m">lei</span>':'<span class="src m">minuta</span>'),sub:'',proj:`<b>${fm2(r.uhA)}</b>`,nota:$('uhTipo').selectedOptions[0].text.split(' (')[0],st:st(ok)});
+  }
+  if(r.RW){ const R=r.RW, lmax=r.lmaxEf; const ok = r.AT>=R.lmin-1e-6 && r.T>=R.fr-1e-6 && (lmax==null || r.AT<=lmax+1e-6);
+    L.push({tag:'LOT',c:'oc',nome:'Lote',exig:`${R.fr?`frente ≥ ${fmt(R.fr,0)} m · `:''}${R.lmin?`mín. ${fmt(R.lmin,0)} m²`:'sem mínimo'} · ${lmax==null?'sem máximo':'máx. '+fmt(lmax,0)+' m²'}`+src(Z),sub:typeof R.lmax==='object'&&R.lmax?`via ${r.via}: local ${fmt(R.lmax.local,0)} · coletora ${fmt(R.lmax.coletora,0)} · arterial ${fmt(R.lmax.arterial,0)} m²`:'',proj:`<b>${fm2(r.AT)}</b>`,nota:`testada ${fmt(r.T)} m`,st:st(ok)});
+  } else {
+  const lotOk = r.AT>=125 && r.T>=5;
+  L.push({tag:'LOT',c:'oc',nome:'Lote mínimo',exig:'125 m² e frente 5 m<span class="src m">minuta</span>',sub:'recomendado 150 m² e 6 m',proj:`<b>${fm2(r.AT)}</b>`,nota:`testada ${fmt(r.T)} m`,st:st(lotOk && r.AT>=150 && r.T>=6, lotOk)}); }
+  if(r.RW){ const vtxt = r.vagas==null ? '—' : String(r.vagas);
+    L.push({tag:'VG',c:'',nome:'Vagas mínimas',exig:`automóveis ${r.RW.vAuto} · bicicletas ${r.RW.vBic}`+src(Z),sub:'notas 11 a 13',proj:`<b>${vtxt}</b> carros · <b>${r.bic==null?'—':r.bic}</b> bicicletas`,nota:r.eixo&&r.uso!=='NR'?'até 1.500 m de terminal: dispensa (nota 12)':(r.vagasNota||(r.uso==='M'?'calculado sobre as UH':'')),st:'ok'}); }
+  else if(r.vagas!==undefined) L.push({tag:'VG',c:'',nome:'Vagas de garagem',exig:'1 por 3 UH + 5% visitantes (mín. 3)<span class="src m">minuta</span>',sub:'',proj:`<b>${r.vagas}</b>`,nota:r.his?'HIS: dispensa vagas':r.eixo?'eixo de transporte: dispensa':`${r.vagasMor} moradores + ${r.vagasVis} visitantes`,st:'ok'});
+  if(r.tip==='MUH'||(r.RW&&r.RW.sig==='MH')){ const need=.05*r.AT; L.push({tag:'AVL',c:'',nome:'Área verde e de lazer',exig:'mín. 5% do lote<span class="src m">minuta</span>',sub:'',proj:`<b>${fm2(r.areaVerdeLazer)}</b>`,nota:`exigido ${fm2(need)}`,st:st(r.areaVerdeLazer>=need)}); }
+  const tpOk = r.TP>=Z.TP-1e-4; const infraEf = r.infra.map((v,i)=>i===1? (v&&tpOk) : v); const nEf = infraEf.filter(Boolean).length;
+  const infOk = nEf>=r.infraMin && infraEf[0] && infraEf[1];
+  L.push({tag:'IV',c:'',nome:'Infraestrutura verde',exig:Z.infraN?`${Z.infraN} itens, incluindo I e II`:Z.infraMin?`70% dos itens (${r.infraMin} de 15)`:'6 itens, incluindo I e II',sub:'',proj:`<b>${nEf} de 15</b>`,nota: infraEf[0]&&infraEf[1]?'itens I e II atendidos':'faltam os itens obrigatórios I e/ou II',st:st(infOk)});
+  L.push({tag:'NI',c:'oc',nome:'Incomodidade e PGT',exig:(Z.row?Z.db:`NI ${Z.NI} · ${Z.db}`)+src(Z,'NI'),sub:Z.row?`PGT: ${Z.pgt||'—'}${typeof r.RW.pgt==='object'?' (via '+r.via+')':''}`:`polos geradores: até ${Z.pgt}`,proj:'—',nota:`5G: ${Z.g5}`,st:'na'});
+  if(Z.cnae) L.push({tag:'CNAE',c:'oc',nome:'Atividades permitidas',exig:Z.cnae,sub:'grupos CNAE de usos não residenciais',proj:'—',nota:'',st:'na'});
+  if(Z.pgtLei){ const t=[]; if(r.UH>20) t.push('mais de 20 UH'); if(r.uso!=='R' && r.areaNR>=1500) t.push('comércio/serviço com ≥ 1.500 m²');
+    L.push({tag:'EIVT',c:'oc',nome:'Polo gerador de tráfego (EIVT)',exig:'residencial > 20 UH; comércio e serviços ≥ 1.500 m²<span class="src m">lei</span>',sub:'e demais atividades listadas na lei',proj:t.length?'<b>é PGT: exige EIVT</b>':'não enquadrado pelo porte',nota:t.join(' · ')||'verificar as demais atividades listadas na lei',st:t.length?'warn':'ok'});
+    return L; }
+  // EIV
+  const eiv=[]; if(r.uso==='NR'&&r.Ac>=5000) eiv.push('NR ≥ 5.000 m²'); if(r.UH>100) eiv.push('mais de 100 UH'); if(r.uso!=='NR'&&r.cls!=='H'&&r.AT>=10000) eiv.push('vertical em lote ≥ 10.000 m²');
+  if(['ZECO','ZAGRO'].includes(r.zk)&&(r.UH>50||r.AT>=5000)) eiv.push('macrozona mista: > 50 UH ou lote ≥ 5.000 m²');
+  L.push({tag:'EIV',c:'oc',nome:'Estudo de impacto de vizinhança',exig:'conforme porte e atividade',sub:'',proj:eiv.length?'<b>exigido</b>':'não exigido',nota:eiv.join(' · ')||'abaixo dos limites de porte',st:eiv.length?'warn':'ok'});
+  return L;
+}
+
+/* ===================== RENDER ===================== */
+const STSYM={ok:'✓',bad:'✕',warn:'!',na:'—'};
+function render(){
+  const r=calcular();
+  const modoQ = temRows(quadroDe(r.cidade)[r.zk]);
+  const meta = CIDADE_META[r.cidade];
+  $('subtitulo').textContent = modoQ ? `${r.cidade} · ${(meta&&meta.subt)||'Anexo 2 – Quadro 2 (out/2026)'} · desenho conceitual ilustrativo` : `${rotCidade(r.cidade)} · LUOPS (jul/2025) · desenho conceitual ilustrativo`;
+  $('rodape').innerHTML = modoQ ? `<span class="src ${(meta&&meta.fonteCls)||'m'}">${(meta&&meta.fonteTag)||'Quadro 2'}</span> valor do Anexo II (ou da proposta) do município. <span class="src m">lei</span> artigo da LUOPS do município. <span class="src m">minuta</span> regra geral da minuta-base usada onde o quadro é omisso (área da unidade, EIV, infraestrutura verde). Desenho conceitual, fora de escala de projeto.` : $('rodape').dataset.orig;
+  if(r.invalido){
+    $('alertas').innerHTML=`<div class="warnbox"><b>Não foi possível simular</b><ul>${r.erros.map(e=>`<li>${e}</li>`).join('')}</ul></div>`;
+    ['svgPlanta','svgVol','svgCorte','iarbBox','chips','leitura'].forEach(id=>$(id).innerHTML=''); $('ptable').innerHTML=''; return;
+  }
+  const rows=linhas(r); window.__rows=rows; window.__r=r;
+  const nBad=rows.filter(x=>x.st==='bad').length, nWarn=rows.filter(x=>x.st==='warn').length;
+  $('chips').innerHTML = [
+    ['Zona',r.zk],['Lote',fm2(r.AT)],['Área construída',fm2(r.Ac)],['Pavimentos',r.n+' · '+fmt(r.H)+' m'],
+    r.uso!=='NR'?['Unidades',r.UH]:['Área não residencial',fm2(r.areaNR)],['IArb',pct(r.IArb)]
+  ].map(([s,b])=>`<div class="chip"><span>${s}</span><b>${b}</b></div>`).join('') +
+  `<div class="chip status ${nBad?'bad':nWarn?'warn':''}"><span>Conformidade</span><b>${nBad?nBad+' pendência'+(nBad>1?'s':''):nWarn?'atenção':'atende'}</b></div>`;
+  $('alertas').innerHTML = (r.erros.length||r.avisos.length)?`<div class="warnbox"><b>Verifique</b><ul>${[...r.erros,...r.avisos].map(e=>`<li>${e}</li>`).join('')}</ul></div>`:'';
+  $('ptable').innerHTML = `<thead><tr><th></th><th>Parâmetro</th><th>Exigência</th><th>No projeto</th><th></th></tr></thead><tbody>`+
+    rows.map(x=>`<tr><td><span class="tag ${x.c}">${x.tag}</span></td><td class="pname">${x.nome}</td><td>${x.exig}<span class="sub">${x.sub||''}</span></td><td>${x.proj}<span class="sub">${x.nota||''}</span></td><td class="st ${x.st}" aria-label="${x.st}">${STSYM[x.st]}</td></tr>`).join('')+'</tbody>';
+  $('leitura').innerHTML = leitura(r,rows);
+  $('svgPlanta').innerHTML = planta(r);
+  $('svgVol').innerHTML = volumetria(r);
+  $('svgCorte').innerHTML = corte(r);
+  $('iarbBox').innerHTML = iarbCard(r);
+}
+function leitura(r,rows){
+  const Z=r.Z; const p=[];
+  if(r.C.pav>r.n && r.limite==='CA') p.push(`a tipologia permite ${r.C.pav} pavimentos, mas o CA máximo (${fmt(Z.caMax,1)}) libera ${fm2(r.caMaxA)} e o potencial se esgota no ${r.n}º pavimento. Quem limita é o CA, não a altura.`);
+  else if(/^altura/.test(r.limite)) p.push(`a edificação para em ${r.n} pavimentos por causa do limite de ${r.limite.replace('altura de ','')} da tipologia (com pé-direito térreo de ${fmt(r.ptT)} m e tipo de ${fmt(r.ptP)} m).`);
+  else if(r.limite==='recuos da torre') p.push(`os recuos exigidos a partir do 4º pavimento não deixam área para a torre: o lote comporta só ${r.n} pavimentos.`);
+  else p.push(`o projeto chega ao gabarito da tipologia (${r.C.pav} pav.) usando ${pct(r.CA/Math.max(Z.caMax,.01),0)} do CA máximo.`);
+  p.push(`A TO de ${pct(r.TO,0)} deixa ${fm2(r.AT-r.Abase)} livres para jardins${r.fru?', fruição':''} e acessos; a permeabilidade fica em ${pct(r.TP,0)} (mínimo ${pct(Z.TP,0)}).`);
+  if(r.TP<Z.TP) p.push(`Para atender a TP, troque o acesso pavimentado por piso drenante ou converta ${fm2(Z.TP*r.AT-r.Aperm)} de área pavimentada em jardim.`);
+  if(r.IArb<Z.IArb){ const f=Z.IArb*r.AT-r.AArb; p.push(`Faltam ${fm2(f)} de copa: por exemplo ${Math.ceil(f/38.5)} árvore(s) de médio porte ou ${Math.ceil(f/12.5)} de pequeno porte.`); }
+  const bad=rows.filter(x=>x.st==='bad').map(x=>x.tag);
+  if(bad.length) p.push(`Pendências: ${bad.join(', ')}.`);
+  return `<b>Leitura:</b> ${p.join(' ')}`;
+}
+function iarbCard(r){
+  const Z=r.Z; const cells=['P','M','G'].map(k=>{const q=r.arv[k]+r.arvC[k]; return `<div>${{P:'Pequeno',M:'Médio',G:'Grande'}[k]}<b>${q} × ${fmt(PORTE[k].a,1)}</b>${fm2(q*PORTE[k].a)}</div>`}).join('');
+  const max=Math.max(Z.IArb*1.6,r.IArb*1.1,.05);
+  return `<div class="iarb-grid">${cells}</div>
+  <p style="margin:12px 0 0;text-align:center;font-variant-numeric:tabular-nums">AArb <b>${fm2(r.AArb)}</b> ÷ AT <b>${fm2(r.AT)}</b> = <b style="color:var(--musgo-esc);font-size:18px">${pct(r.IArb,2)}</b> &nbsp;·&nbsp; mínimo da zona ${pct(Z.IArb,0)}</p>
+  <div class="bar" role="img" aria-label="IArb ${pct(r.IArb)} frente ao mínimo ${pct(Z.IArb,0)}"><i style="width:${Math.min(100,r.IArb/max*100)}%"></i><s style="left:${Z.IArb/max*100}%"></s></div>
+  <p class="hint">A copa pode sobrepor área permeável, fruição pública ou a calçada da testada (pranchas IArb).</p>`;
+}
+
+/* ---------- PLANTA ---------- */
+const COR={perm:'#8DBE5C',fruv:'#8DBE5C',pav:'#D3D6CF',fru:'#FBF0CF',ed:'#1D4E73',ocre:'#A9780F',am:'#E8B53A',tinta:'#1E271A',azulEsc:'#0F2E47',musgoEsc:'#34421C'};
+function hatch(id,color,bg){ return `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${bg}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${color}" stroke-width="1.2" opacity=".35"/></pattern>`; }
+function arvores(r){
+  // posiciona as árvores do lote nas áreas permeáveis
+  const list=[]; ['G','M','P'].forEach(k=>{for(let i=0;i<r.arv[k];i++) list.push(k)});
+  const greens=r.zonas.filter(z=>z.tipo==='perm'||z.tipo==='fruv').sort((a,b)=>b.w*b.h-a.w*a.h);
+  const placed=[];
+  list.forEach(k=>{
+    const rad=PORTE[k].d/2; let best=null;
+    for(const g of greens){
+      const nx=Math.max(1,Math.floor(g.w/(rad*1.6))), ny=Math.max(1,Math.floor(g.h/(rad*1.6)));
+      for(let j=0;j<ny&&!best;j++) for(let i=0;i<nx&&!best;i++){
+        const cx=g.x+(i+.5)*g.w/nx, cy=g.y+(j+.5)*g.h/ny;
+        if(placed.every(p=>Math.hypot(p.x-cx,p.y-cy)>=(p.r+rad)*.78)) best={x:cx,y:cy,r:rad,k};
+      }
+      if(best) break;
+    }
+    if(!best){ const g=greens[0]||{x:0,y:0,w:r.T,h:r.F}; best={x:g.x+g.w*Math.random(),y:g.y+g.h*Math.random(),r:rad,k}; }
+    placed.push(best);
+  });
+  return placed;
+}
+function planta(r){
+  const {T,P,F,L,Fu}=r; const W=460, mL=48, mT=36, mR=56;
+  const s=Math.min((W-mL-mR)/T, 520/P);
+  const calc=3.2, rua=9; // m
+  const Hpx=mT+P*s+ (calc+rua)*s + 26;
+  const X=x=>mL+x*s, Y=y=>mT+(P-y)*s; // y=0 na rua (embaixo)
+  let o=`<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="Planta de implantação do lote"><defs>${hatch('hP','#5F8F33','#8DBE5C')}${hatch('hV','#9EA39A','#D3D6CF')}${hatch('hE','#0F2E47','#1D4E73')}</defs>`;
+  // rua e calçada
+  o+=`<rect x="${X(-2)}" y="${Y(0)}" width="${(T+4)*s}" height="${calc*s}" fill="#E4E6E0"/><text x="${X(T/2)}" y="${Y(0)+calc*s/2+4}" font-size="11" text-anchor="middle" fill="#55604C">calçada</text>`;
+  o+=`<rect x="${X(-2)}" y="${Y(0)+calc*s}" width="${(T+4)*s}" height="${rua*s}" fill="#6E7470"/><line x1="${X(-2)}" x2="${X(T+2)}" y1="${Y(0)+(calc+rua/2)*s}" y2="${Y(0)+(calc+rua/2)*s}" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/><text x="${X(T/2)}" y="${Y(0)+(calc+rua*.78)*s}" font-size="13" font-weight="700" letter-spacing="4" text-anchor="middle" fill="#fff">RUA</text>`;
+  // zonas
+  r.zonas.forEach(z=>{
+    const fill = z.tipo==='perm'||z.tipo==='fruv'?'url(#hP)':z.tipo==='pav'?'url(#hV)':COR.fru;
+    o+=`<rect x="${X(z.x)}" y="${Y(z.y+z.h)}" width="${z.w*s}" height="${z.h*s}" fill="${fill}" stroke="${z.tipo==='fru'||z.fruX?COR.am:'rgba(0,0,0,.12)'}" stroke-width="${z.tipo==='fru'||z.fruX?2:.6}" ${z.fruX?'stroke-dasharray="6 4"':''}/>`;
+    const a=z.w*z.h; const big=z.w*s>Math.max(46,z.rot.length*6.2)&&z.h*s>26; const tall=!big&&z.h*s>Math.max(70,(z.rot.length+7)*6)&&z.w*s>12;
+    if(big) o+=`<text x="${X(z.x+z.w/2)}" y="${Y(z.y+z.h/2)}" font-size="10.5" text-anchor="middle" fill="${COR.tinta}" font-weight="600">${z.rot}${z.fruX?' · fruição':''}<tspan x="${X(z.x+z.w/2)}" dy="13" font-weight="400">${fmt(a,0)} m²</tspan></text>`;
+    else if(tall) o+=`<text transform="translate(${X(z.x+z.w/2)+4} ${Y(z.y+z.h/2)}) rotate(-90)" font-size="10" text-anchor="middle" fill="${COR.tinta}" font-weight="600">${z.rot} ${fmt(a,0)} m²</text>`;
+  });
+  // edificação
+  o+=`<rect x="${X(L)}" y="${Y(F+r.dB)}" width="${r.wB*s}" height="${r.dB*s}" fill="url(#hE)" stroke="${COR.azulEsc}" stroke-width="1.5"/>`;
+  if(r.n>3 && r.Atorre>0) o+=`<rect x="${X(r.L2)}" y="${Y(r.yT1)}" width="${r.wT*s}" height="${r.dT*s}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+  const cx=X(T/2), cy=Y(F+r.dB/2);
+  const usoTxt = r.uso==='M'?'térreo: comércio · demais: residencial':r.uso==='NR'?'não residencial':(r.UH>1?`${r.UH} unidades`:'residência unifamiliar');
+  const fsz = Math.max(9,Math.min(14, r.wB*s/12));
+  o+=`<text x="${cx}" y="${cy-12}" font-size="${fsz+1}" font-weight="700" text-anchor="middle" fill="#fff">${r.tipSig}</text>
+      <text x="${cx}" y="${cy+4}" font-size="${fsz-1}" text-anchor="middle" fill="#fff">${fmt(r.wB)} × ${fmt(r.dB)} m = ${fmt(r.Abase,0)} m²</text>
+      <text x="${cx}" y="${cy+19}" font-size="${Math.max(8.5,fsz-3)}" text-anchor="middle" fill="#DCE8F2">${usoTxt}</text>`;
+  if(r.n>3&&r.Atorre>0) o+=`<text x="${cx}" y="${Y(r.yT1)+14}" font-size="9.5" text-anchor="middle" fill="#fff">- - torre: a partir do 4º pav. · ${fmt(r.Atorre,0)} m²</text>`;
+  // fachada ativa
+  if(r.fachada>0) o+=`<line x1="${X(T/2-r.fachada/2)}" x2="${X(T/2+r.fachada/2)}" y1="${Y(F)}" y2="${Y(F)}" stroke="${COR.am}" stroke-width="5"/><text x="${cx}" y="${Y(F)-7}" font-size="10" text-anchor="middle" fill="#FBF0CF" font-weight="600">fachada ativa · ${fmt(r.fachada)} m</text>`;
+  // muro (trecho não permeável visualmente)
+  if(r.semMuro<T-0.01) o+=`<line x1="${X(r.semMuro)}" x2="${X(T)}" y1="${Y(0)}" y2="${Y(0)}" stroke="${COR.tinta}" stroke-width="3.5"/>`;
+  // árvores do lote e da calçada
+  arvores(r).forEach(t=>{ o+=`<circle cx="${X(t.x)}" cy="${Y(t.y)}" r="${t.r*s}" fill="#4B7A2A" fill-opacity=".45" stroke="#34421C" stroke-width="1"/><circle cx="${X(t.x)}" cy="${Y(t.y)}" r="2" fill="#34421C"/>`; });
+  let cxp=1.5; ['G','M','P'].forEach(k=>{for(let i=0;i<r.arvC[k];i++){ const rad=PORTE[k].d/2; const xx=Math.min(T-1,cxp+rad*.4); o+=`<circle cx="${X(xx)}" cy="${Y(0)+calc*s*.55}" r="${rad*s}" fill="#4B7A2A" fill-opacity=".4" stroke="#34421C"/><circle cx="${X(xx)}" cy="${Y(0)+calc*s*.55}" r="2" fill="#34421C"/>`; cxp+=Math.max(rad*2,4);} });
+  // contorno do lote
+  o+=`<rect x="${X(0)}" y="${Y(P)}" width="${T*s}" height="${P*s}" fill="none" stroke="${COR.tinta}" stroke-width="2.2"/>`;
+  // cotas
+  const dim=(x1,y1,x2,y2,t,rot)=>{ const mx=(x1+x2)/2,my=(y1+y2)/2; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COR.tinta}" stroke-width="1"/>`+`<text ${rot?`transform="translate(${mx-6} ${my}) rotate(-90)"`:`x="${mx}" y="${my-5}"`} font-size="11.5" font-weight="600" text-anchor="middle" fill="${COR.tinta}">${t}</text>`; };
+  o+=dim(X(0),mT-14,X(T),mT-14,`testada ${fmt(r.T)} m`);
+  o+=dim(mL-18,Y(P),mL-18,Y(0),`profundidade ${fmt(P)} m`,true);
+  const od=(y1,y2,t)=>`<line x1="${X(T)+12}" x2="${X(T)+12}" y1="${Y(y1)}" y2="${Y(y2)}" stroke="${COR.ocre}" stroke-width="1.6"/><line x1="${X(T)+7}" x2="${X(T)+17}" y1="${Y(y1)}" y2="${Y(y1)}" stroke="${COR.ocre}"/><line x1="${X(T)+7}" x2="${X(T)+17}" y1="${Y(y2)}" y2="${Y(y2)}" stroke="${COR.ocre}"/><text x="${X(T)+21}" y="${(Y(y1)+Y(y2))/2+4}" font-size="10.5" font-weight="600" fill="${COR.ocre}">${t}</text>`;
+  if(F>0) o+=od(0,F,fmt(F)+' m');
+  if(Fu>0) o+=od(P-Fu,P,fmt(Fu)+' m');
+  if(L>0){ const yy=Y(F+Math.min(r.dB*0.12,2)); o+=`<line x1="${X(0)}" x2="${X(L)}" y1="${yy}" y2="${yy}" stroke="${COR.ocre}" stroke-width="1.6"/><text x="${X(L/2)}" y="${yy-4}" font-size="10" font-weight="600" text-anchor="middle" fill="${COR.ocre}">${fmt(L)}</text><line x1="${X(T-L)}" x2="${X(T)}" y1="${yy}" y2="${yy}" stroke="${COR.ocre}" stroke-width="1.6"/><text x="${X(T-L/2)}" y="${yy-4}" font-size="10" font-weight="600" text-anchor="middle" fill="${COR.ocre}">${fmt(L)}</text>`; }
+  return o+'</svg>';
+}
+
+/* ---------- VOLUMETRIA (isométrica) ---------- */
+function volumetria(r){
+  const {T,P}=r; const c30=Math.cos(Math.PI/6), s30=.5;
+  // u = x (testada), v = P - y (v cresce para a rua / observador)
+  const pr=(x,y,z)=>[ (x-(P-y))*c30, (x+(P-y))*s30 - z ];
+  const extra=6; const pts=[pr(-1,-extra,0),pr(T+1,-extra,0),pr(T+1,P,0),pr(-1,P,0),pr(r.L,r.F,r.H+4),pr(r.L,r.F+r.dB,r.H+4),pr(r.L+r.wB,r.F,r.H+4)];
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  let minX=Math.min(...xs)-8,maxX=Math.max(...xs)+8,minY=Math.min(...ys)-14,maxY=Math.max(...ys)+8;
+  { const fs0=Math.max(maxX-minX,maxY-minY)/34; const lx0=pr(r.L,r.F,r.H)[0]; minX=Math.min(minX, lx0-fs0*7.6); }
+  const vw=maxX-minX, vh=maxY-minY;
+  const P2=(x,y,z)=>pr(x,y,z).map(n=>+n.toFixed(2)).join(',');
+  const poly=(arr,fill,stroke='rgba(0,0,0,.25)',sw=.25)=>`<polygon points="${arr.map(a=>P2(...a)).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  const sw=Math.max(vw,vh)/500;
+  let o=`<svg viewBox="${minX} ${minY} ${vw} ${vh}" role="img" aria-label="Volumetria isométrica da edificação">`;
+  // rua e calçada
+  o+=poly([[-1,-extra,0],[T+1,-extra,0],[T+1,-3.2,0],[-1,-3.2,0]],'#6E7470','none');
+  o+=poly([[-1,-3.2,0],[T+1,-3.2,0],[T+1,0,0],[-1,0,0]],'#E4E6E0','#C9CCC4',sw);
+  // chão do lote por zonas
+  r.zonas.forEach(z=>{ const f=z.tipo==='perm'||z.tipo==='fruv'?COR.perm:z.tipo==='pav'?COR.pav:COR.fru; o+=poly([[z.x,z.y,0],[z.x+z.w,z.y,0],[z.x+z.w,z.y+z.h,0],[z.x,z.y+z.h,0]],f,'rgba(0,0,0,.15)',sw); });
+  o+=poly([[0,0,0],[T,0,0],[T,P,0],[0,P,0]],'none','#1E271A',sw*2.5);
+  const box=(x0,y0,x1,y1,z0,z1,pavs,dz0,dz,base)=>{
+    let b='';
+    // faces visíveis: frente (y=y0, voltada à rua) e lateral direita (x=x1)
+    b+=poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],'#2A6390','#0F2E47',sw*1.4);
+    b+=poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],'#1D4E73','#0F2E47',sw*1.4);
+    b+=poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],'#DCE8F2','#0F2E47',sw*1.4);
+    // linhas de pavimento e faixas de janela
+    for(let i=0;i<pavs;i++){ const za=z0+(i===0&&dz0?0:(dz0?dz0+(i-1)*dz:i*dz)); const zb=za+(i===0&&dz0?dz0:dz);
+      const w1=za+(zb-za)*.3, w2=za+(zb-za)*.82;
+      b+=poly([[x0+.4,y0,w1],[x1-.4,y0,w1],[x1-.4,y0,w2],[x0+.4,y0,w2]], base&&i===0&&r.uso!=='R'?'#E8B53A':'#8FB7D6','none');
+      b+=poly([[x1,y0+.4,w1],[x1,y1-.4,w1],[x1,y1-.4,w2],[x1,y0+.4,w2]],'#6E9CC2','none');
+      if(i>0) b+=`<polyline points="${P2(x0,y0,za)} ${P2(x1,y0,za)} ${P2(x1,y1,za)}" fill="none" stroke="#0F2E47" stroke-width="${sw}"/>`;
+    }
+    return b;
+  };
+  // árvores atrás x na frente: ordem por profundidade
+  const trees=arvores(r);
+  const tree=t=>{ const h=t.r*1.5+2; const [bx,by]=pr(t.x,t.y,0), [tx,ty]=pr(t.x,t.y,h); return `<line x1="${bx}" y1="${by}" x2="${tx}" y2="${ty}" stroke="#6B4E2E" stroke-width="${sw*2}"/><circle cx="${tx}" cy="${ty}" r="${t.r*0.85}" fill="#4B7A2A" stroke="#34421C" stroke-width="${sw}"/>`; };
+  const yMidB = r.F + r.dB/2;
+  const back=trees.filter(t=>t.y>yMidB||t.x<r.L), front=trees.filter(t=>!(t.y>yMidB||t.x<r.L));
+  back.sort((a,b)=>(b.y-a.y)).forEach(t=>o+=tree(t));
+  const nb=Math.min(r.n,3), zb=r.ptT+(nb-1)*r.ptP;
+  o+=box(r.L,r.F,r.L+r.wB,r.F+r.dB,0,zb,nb,r.ptT,r.ptP,true);
+  if(r.n>3&&r.Atorre>0) o+=box(r.L2,r.yT0,r.L2+r.wT,r.yT1,zb,r.H,r.n-3,0,r.ptP);
+  front.sort((a,b)=>(b.y-a.y)).forEach(t=>o+=tree(t));
+  // calçada: árvores
+  let cxp=1.5; ['G','M','P'].forEach(k=>{for(let i=0;i<r.arvC[k];i++){const rad=PORTE[k].d/2; o+=tree({x:Math.min(T-1,cxp+rad*.4),y:-1.7,r:rad}); cxp+=Math.max(rad*2,4);}});
+  // rótulo de altura
+  const [lx,ly]=pr(r.L,r.F,r.H);
+  const fs=Math.max(vw,vh)/34;
+  o+=`<g font-family="Poppins,sans-serif" font-size="${fs}" font-weight="600"><rect x="${lx-fs*7.2}" y="${ly-fs*2.2}" width="${fs*6.6}" height="${fs*1.6}" rx="${fs*.8}" fill="#fff" stroke="#0F2E47" stroke-width="${sw}"/><text x="${lx-fs*3.9}" y="${ly-fs*1.0}" text-anchor="middle" fill="#0F2E47">${r.n} pav. · ${fmt(r.H)} m</text></g>`;
+  return o+'</svg>';
+}
+
+/* ---------- CORTE ---------- */
+function corte(r){
+  const {P,F,Fu}=r; const W=460, mL=30, mR=74, mT=34, mB=76;
+  const hDraw=Math.max(r.H, Math.min(r.gabH, r.H*1.6)) + 2;
+  const s=Math.min((W-mL-mR)/(P+6), 300/hDraw);
+  const Hpx=mT+hDraw*s+mB;
+  const X=y=>mL+(y+6)*s, Z=z=>mT+(hDraw-z)*s; // y=-6..P (rua à esquerda)
+  let o=`<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="Corte esquemático">`;
+  // solo
+  o+=`<rect x="${X(-6)}" y="${Z(0)}" width="${(P+6)*s}" height="${10}" fill="#B58B5A" opacity=".55"/><rect x="${X(-6)}" y="${Z(0)-2}" width="${6*s}" height="2" fill="#6E7470"/><text x="${X(-5)}" y="${Z(0)+22}" font-size="10" fill="#55604C">rua</text>`;
+  // faixas do térreo (corte pelo eixo do lote)
+  const ground=(y0,y1,tipo,txt)=>{ if(y1-y0<=0.05) return ''; const f=tipo==='perm'?COR.perm:tipo==='fru'?COR.am:COR.pav; return `<rect x="${X(y0)}" y="${Z(0)-4}" width="${(y1-y0)*s}" height="4" fill="${f}"/>`+(txt&&(y1-y0)*s>30?`<text x="${X((y0+y1)/2)}" y="${Z(0)-8}" font-size="10" font-weight="600" text-anchor="middle" fill="${tipo==='fru'?COR.ocre:'#5F8F33'}">${txt}</text>`:'')+(tipo==='perm'?[.25,.5,.75].map(k=>`<path d="M${X(y0+(y1-y0)*k)-3} ${Z(0)+3} l3 5 l3 -5z" fill="#2E78B8"/>`).join(''):''); };
+  o+=ground(0,F, r.fru?'fru':'perm', r.fru?'praça':'jardim');
+  o+=ground(F+r.dB,P-Fu,'perm','');
+  o+=ground(P-Fu,P,'perm', r.multi||r.uso==='NR'?'':'quintal');
+  // pavimentos base
+  const nb=Math.min(r.n,3);
+  let z=0;
+  for(let i=0;i<nb;i++){ const h=i===0?r.ptT:r.ptP; const lab=i===0?(r.uso==='R'?'térreo':r.uso==='M'||r.uso==='NR'?(r.uso==='M'?'lojas':'térreo NR'):'térreo'):`${i+1}º pav. · ${fmt(r.Abase,0)} m²`;
+    o+=`<rect x="${X(F)}" y="${Z(z+h)}" width="${r.dB*s}" height="${h*s}" fill="${i===0&&r.uso!=='R'?'#DCE8F2':'#F2F4EE'}" stroke="#0F2E47" stroke-width="1.2"/>`;
+    if(h*s>11) o+=`<text x="${X(F+r.dB/2)}" y="${Z(z+h/2)+4}" font-size="${Math.min(11,h*s*.55)}" text-anchor="middle" fill="#0F2E47" font-weight="${i===0?600:400}">${lab}</text>`;
+    z+=h; }
+  if(r.n>3&&r.Atorre>0){ for(let i=3;i<r.n;i++){ const h=r.ptP; o+=`<rect x="${X(r.yT0)}" y="${Z(z+h)}" width="${r.dT*s}" height="${h*s}" fill="#F2F4EE" stroke="#0F2E47" stroke-width="1.2"/>`; if(h*s>11) o+=`<text x="${X(r.yT0+r.dT/2)}" y="${Z(z+h/2)+4}" font-size="${Math.min(11,h*s*.55)}" text-anchor="middle" fill="#0F2E47">${i+1}º pav. · ${fmt(r.Atorre,0)} m²</text>`; z+=h; } }
+  // cota de altura
+  const xh=X(P)+14;
+  o+=`<line x1="${xh}" x2="${xh}" y1="${Z(0)}" y2="${Z(r.H)}" stroke="#1E271A"/><text x="${xh+5}" y="${Z(r.H)+4}" font-size="11" font-weight="600" fill="#1E271A">${fmt(r.H)} m</text>`;
+  if(r.ptT*s>14) o+=`<text x="${xh+5}" y="${Z(r.ptT)+4}" font-size="10" fill="#55604C">${fmt(r.ptT)} m</text><line x1="${xh-4}" x2="${xh+4}" y1="${Z(r.ptT)}" y2="${Z(r.ptT)}" stroke="#1E271A"/>`;
+  // gabarito
+  if(r.gabH<=hDraw-1) o+=`<line x1="${X(-4)}" x2="${X(P)}" y1="${Z(r.gabH)}" y2="${Z(r.gabH)}" stroke="${COR.ocre}" stroke-dasharray="6 4" stroke-width="1.6"/><text x="${X(-4)}" y="${Z(r.gabH)-6}" font-size="11" font-weight="600" fill="${COR.ocre}">gabarito máximo: ${r.RW?r.RW.altTxt:(r.C.alt?'10 m':r.C.pav+' pav.')}</text>`;
+  else o+=`<line x1="${X(F+r.dB/2)}" x2="${X(F+r.dB/2)}" y1="${Z(r.H)-4}" y2="${Z(r.H)-22}" stroke="${COR.ocre}" stroke-width="2"/><path d="M${X(F+r.dB/2)-5} ${Z(r.H)-20} l5 -9 l5 9z" fill="${COR.ocre}"/><text x="${X(F+r.dB/2)+10}" y="${Z(r.H)-20}" font-size="11" font-weight="600" fill="${COR.ocre}">gabarito permitido: ${r.C.pav} pav. (fora da escala)</text>`;
+  // cotas inferiores
+  const yb=Z(0)+30;
+  const cd=(a,b,t,c)=>`<line x1="${X(a)}" x2="${X(b)}" y1="${yb}" y2="${yb}" stroke="${c}"/><line x1="${X(a)}" x2="${X(a)}" y1="${yb-4}" y2="${yb+4}" stroke="${c}"/><line x1="${X(b)}" x2="${X(b)}" y1="${yb-4}" y2="${yb+4}" stroke="${c}"/><text x="${X((a+b)/2)}" y="${yb+14}" font-size="10.5" font-weight="600" text-anchor="middle" fill="${c}">${t}</text>`;
+  if(F>0) o+=cd(0,F,fmt(F)+' m',COR.ocre);
+  o+=cd(F,F+r.dB,'edificação '+fmt(r.dB)+' m','#1E271A');
+  if(Fu>0) o+=cd(P-Fu,P,fmt(Fu)+' m',COR.ocre);
+  o+=`<text x="${W/2}" y="${Hpx-6}" font-size="10.5" text-anchor="middle" fill="#2E78B8">a água da chuva infiltra nas faixas verdes · CA ${fmt(r.CA,2)} de ${fmt(r.Z.caMax,1)}</text>`;
+  return o+'</svg>';
+}
+
+/* ===================== COPIAR ===================== */
+function semTags(h){ const d=document.createElement('div'); d.innerHTML=h; d.querySelectorAll('.src').forEach(e=>e.remove()); return d.textContent.replace(/\s+/g,' ').trim(); }
+async function copiar(txt,toast){ try{ await navigator.clipboard.writeText(txt); flash(toast,'Copiado'); }catch(e){ flash(toast,'Não foi possível copiar neste navegador'); } }
+function copiarResultado(){
+  const r=window.__r, rows=window.__rows; if(!rows) return;
+  const head=`${r.cidade} · ${r.zk} · ${r.tip} · lote ${fmt(r.T)} × ${fmt(r.P)} m (${fm2(r.AT)})`;
+  const t=[head,'Parâmetro\tExigência\tNo projeto\tSituação',...rows.map(x=>[x.nome,semTags(x.exig)+(x.sub?' ('+semTags(x.sub)+')':''),semTags(x.proj)+(x.nota?' – '+x.nota:''),{ok:'atende',bad:'não atende',warn:'atenção',na:'—'}[x.st]].join('\t'))].join('\n');
+  copiar(t,'toast1');
+}
+
+/* ===================== QUADRO POR ZONA ===================== */
+const QCOLS=[['caMin','CA mín.',1],['caBas','CA bás.',1],['caMax','CA máx.',1],['TO','TO máx. %',100],['TP','TP mín. %',100],['IArb','IArb mín. %',100],['IFP','IFP mín. %',100],['IFA','IFA mín. %',100],['denMin','Dens. mín. UH/ha',1],['denMax','Dens. máx. UH/ha',1]];
+function renderQuadro(){
+  const sel=$('cidadeQ'); const atual=cidadeAtual();
+  const nomes=[...new Set([...CIDADES.filter(c=>c!=='Outro município'),atual])];
+  fillSelect(sel,nomes.map(c=>[c,rotCidade(c)])); sel.value=atual;
+  const Q=quadroDe(sel.value);
+  if(Object.values(Q).some(temRows)) return renderQuadroRows(Q,sel.value);
+  $('quadroHint').hidden=false; $('quadroHint2').hidden=true; $('divergBox').hidden=true;
+  $('quadroTitulo').textContent=`Quadro 1 · Parâmetros urbanístico-ambientais por zona · ${sel.value}`;
+  let h=`<thead><tr><th>Zona</th>${QCOLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>Gabarito</th><th>Incomodidade</th><th>PGT</th><th>5G</th></tr></thead><tbody>`;
+  Object.entries(Q).forEach(([k,z])=>{
+    const gab = z.vMax? `até ${CLS[VORD[z.vMax-1]].pav} pav.` : 'até 3 pav. / 10 m';
+    h+=`<tr><td title="${z.nome}">${k}</td>${QCOLS.map(([f,_,m])=>`<td><input type="number" step="${m===100?1:0.05}" min="0" data-z="${k}" data-f="${f}" data-m="${m}" class="${z.m.includes(f)?'m':'s'}" value="${+(z[f]*m).toFixed(2)}" aria-label="${k} ${f}"></td>`).join('')}<td>${gab}</td><td>NI ${z.NI}</td><td>${z.pgt}</td><td>${z.g5}</td></tr>`;
+  });
+  $('qtable').innerHTML=h+'</tbody>';
+  $('qtable').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
+    const c=$('cidadeQ').value; const z=quadroDe(c)[inp.dataset.z]; z[inp.dataset.f]=(parseFloat(inp.value)||0)/(+inp.dataset.m);
+    if(!z.m.includes(inp.dataset.f)) { inp.className='m'; z.m.push(inp.dataset.f); }
+    salvarQuadro(c); if(c===cidadeAtual()){ if($('auto').checked) sugerir(); render(); } flash('toast2','Quadro atualizado');
+  }));
+}
+const RCOLS=[['fr','Frente mín. (m)',1],['lmin','Lote mín. (m²)',1],['lmax','Lote máx. (m²)',1],['denMin','Dens. mín.',1],['denMax','Dens. máx.',1],['caMin','CA mín.',1],['caBas','CA bás.',1],['caMax','CA máx.',1],['TO','TO máx. %',100],['TP','TP mín. %',100],['IFP','IFP mín. %',100],['IArb','IArb mín. %',100]];
+const lmaxTxt = v => v==null ? 'sem limite' : typeof v==='object' ? `${fmt(v.local,0)} / ${fmt(v.coletora,0)} / ${fmt(v.arterial,0)}` : fmt(v,0);
+const pgtTxt = v => typeof v==='object' ? `local: ${v.local} · coletora: ${v.coletora} · arterial: ${v.arterial}` : v;
+function renderQuadroRows(Q,c){
+  $('quadroHint').hidden=true; $('quadroHint2').hidden=false;
+  const meta = CIDADE_META[c]||{};
+  $('divergBox').hidden = c!=='Teófilo Otoni';
+  $('quadroHint2').textContent = meta.hint || 'Transcrição do Anexo II (Quadro 2, tabela out/2026) de Teófilo Otoni, uma linha por tipologia, conferida com o texto-base da LUOPS (16/11/2026). Campos numéricos são editáveis e alimentam o simulador na hora. Os textos (altura, recuo, PGT, vagas) seguem a tabela. Lote máximo dos não residenciais varia com a via (local / coletora / arterial).';
+  $('divergTable').innerHTML = `<thead><tr><th>Tema</th><th>O que diverge</th><th>Como o simulador trata</th></tr></thead><tbody>`+DIVERG_TO.map(([a,b,c2])=>`<tr><td class="pname">${a}</td><td>${b}</td><td>${c2}</td></tr>`).join('')+'</tbody>';
+  $('quadroTitulo').textContent = meta.titulo || `Anexo 2 · Quadro 2 · Parâmetros urbanístico-ambientais · ${c}`;
+  const ncol = 4+RCOLS.length+4;
+  let h=`<thead><tr><th>Zona</th><th>Uso</th><th>Tipologia</th>${RCOLS.map(x=>`<th>${x[1]}</th>`).join('')}<th>Altura máx.</th><th>Recuo</th><th>PGT</th><th>Vagas carro</th><th>Vagas bicicleta</th></tr></thead><tbody>`;
+  Object.entries(Q).forEach(([k,z])=>{
+    h+=`<tr class="zrow"><td colspan="${ncol}"><b>${k} · ${z.nome}</b> <span class="zmeta">Sonoro: ${z.db} · 5G: ${z.g5}${z.cnae&&z.cnae!=='—'?' · CNAE: '+z.cnae:''}</span></td></tr>`;
+    z.rows.forEach((R,i)=>{
+      h+=`<tr><td>${k}</td><td>${R.uso==='RM'?'Resid. ou misto':R.uso==='NR'?'Não resid.':'Ambiental'}</td><td style="text-align:left"><b>${R.sig}</b> <span class="sub">${R.nome}</span></td>`+
+        RCOLS.map(([f,_,m])=>{
+          if(f==='lmax' && typeof R.lmax==='object' && R.lmax) return `<td class="txt">${lmaxTxt(R.lmax)}<span class="sub">local / coletora / arterial</span></td>`;
+          if(f==='lmax' && R.lmax==null) return `<td class="txt">sem limite</td>`;
+          const v=R[f]; return `<td><input type="number" min="0" step="${m===100?1:(f==='fr'||f.startsWith('l')||f.startsWith('den')?1:0.05)}" data-z="${k}" data-i="${i}" data-f="${f}" data-m="${m}" class="m" value="${+((v||0)*m).toFixed(2)}" aria-label="${k} ${R.sig} ${f}"></td>`;
+        }).join('')+
+        `<td class="txt">${R.altTxt}</td><td class="txt">${R.rec.txt}</td><td class="txt">${pgtTxt(R.pgt)}</td><td class="txt">${R.vAuto}</td><td class="txt">${R.vBic}</td></tr>`;
+    });
+  });
+  $('qtable').innerHTML=h+'</tbody>';
+  $('qtable').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
+    const z=quadroDe(c)[inp.dataset.z]; const R=z.rows[+inp.dataset.i]; R[inp.dataset.f]=(parseFloat(inp.value)||0)/(+inp.dataset.m);
+    salvarQuadro(c); if(c===cidadeAtual()){ if($('auto').checked) sugerir(); render(); } flash('toast2','Quadro atualizado');
+  }));
+}
+function tsvRows(c,Q){
+  const head=['Zona','Uso','Tipologia','Sigla',...RCOLS.map(x=>x[1]),'Altura máx.','Recuo','PGT','Vagas carro','Vagas bicicleta','Sonoro','5G','CNAE'];
+  const lines=[`Anexo 2 – Quadro 2 – ${c}`,head.join('\t')];
+  Object.entries(Q).forEach(([k,z])=>z.rows.forEach(R=>lines.push([k+' – '+z.nome,R.uso==='RM'?'Residencial ou misto':R.uso==='NR'?'Não residencial':'Ambiental',R.nome,R.sig,
+    ...RCOLS.map(([f,_,m])=> f==='lmax'? lmaxTxt(R.lmax) : (R[f]?fmt(R[f]*m, m===100?0:(f.startsWith('ca')?2:0)):'—')),R.altTxt,R.rec.txt,pgtTxt(R.pgt),R.vAuto,R.vBic,z.db,z.g5,z.cnae].join('\t'))));
+  return lines.join('\n');
+}
+function initQuadro(){
+  $('cidadeQ').addEventListener('change',()=>{ const v=$('cidadeQ').value; if(CIDADES.includes(v)){ $('cidade').value=v; $('cidadeOutraBox').hidden=true; } refreshZonaList(); refreshZona(); sugerir(); render(); renderQuadro(); });
+  $('btnRestaurar').addEventListener('click',()=>{ const c=$('cidadeQ').value; quadros[c]=quadroPadrao(c); salvarQuadro(c); renderQuadro(); if(c===cidadeAtual()){ sugerir(); render(); } flash('toast2', c==='Teófilo Otoni'?'Quadro 2 original de Teófilo Otoni restaurado':c==='Campanha/MG'?'Proposta original de Campanha/MG restaurada':'Valores da minuta-base restaurados'); });
+  $('btnCopiarQ').addEventListener('click',()=>{
+    const c=$('cidadeQ').value, Q=quadroDe(c);
+    if(Object.values(Q).some(temRows)) return copiar(tsvRows(c,Q),'toast2');
+    const t=[`Quadro 1 – ${c}`,['Zona',...QCOLS.map(x=>x[1]),'Gabarito','Incomodidade','PGT','5G'].join('\t'),
+      ...Object.entries(Q).map(([k,z])=>[k+' – '+z.nome,...QCOLS.map(([f,_,m])=>fmt(z[f]*m, m===100?0:2)),z.vMax?`até ${CLS[VORD[z.vMax-1]].pav} pav.`:'até 3 pav./10 m','NI '+z.NI+' ('+z.db+')',z.pgt,z.g5].join('\t'))].join('\n');
+    copiar(t,'toast2');
+  });
+}
+
+/* ===================== CONCEITOS ===================== */
+const CONC=[
+  ['CA','Coeficiente de aproveitamento','Área construída computável ÷ área do lote. <b>Mínimo</b>: abaixo dele o imóvel é subutilizado. <b>Básico</b>: potencial gratuito. <b>Máximo</b>: teto, alcançado com outorga onerosa do direito de construir.','CA = Ac ÷ AT'],
+  ['TO','Taxa de ocupação','Projeção horizontal da área edificada ÷ área do lote, em percentual. A piscina não entra na TO, mas é área impermeável.','TO = Aprojeção ÷ AT'],
+  ['TP','Taxa de permeabilidade','Parte do lote livre de edificação que permite a infiltração da água no solo ÷ área do lote.','TP = Apermeável ÷ AT'],
+  ['IArb','Índice de arborização','Área de cobertura arbórea equivalente ÷ área do lote ou gleba. Copa equivalente: pequeno porte Ø4 m = 12,5 m²; médio Ø7 m = 38,5 m²; grande Ø10 m = 78,5 m². Pode sobrepor área permeável, fruição e a calçada da testada.','IArb = AArb ÷ AT'],
+  ['IFP','Índice de fruição pública','Espaço de fruição pública ÷ área total do lote. Pode sobrepor área permeável e copa. Área coberta de fruição não é computável. Não exigido para uso residencial.','IFP = EFP ÷ ATL'],
+  ['IFA','Índice de fachada ativa','Área da fachada do térreo com permeabilidade visual ÷ área total da fachada do térreo.','IFA = AFTPV ÷ ATFPT'],
+  ['IPV','Permeabilidade visual da testada','Parte da testada sem muro ou com vedação transparente. Mínimos: residencial 40%, misto 60%, não residencial 80%.','IPV = testada visualmente permeável ÷ testada'],
+  ['GA','Gabarito','Altura do ponto médio da guia ao ponto mais alto, e/ou número de pavimentos, sem casa de máquinas e caixa d’água. Horizontal até 10 m e 3 pav.; vertical baixa até 5; média até 10; alta até 15; altíssima até 25 pav.','—'],
+  ['RE','Recuos','Menor distância entre a divisa e a área ocupada. Faces com aberturas: 1,5 m. Horizontais podem encostar com empena cega. A partir do 4º pavimento: frontal e fundos 4 m, laterais 3 m.','—'],
+  ['DEN','Densidade habitacional','Unidades habitacionais por hectare, com fração mínima e máxima definidas pela zona. Lote de 500 m² = 0,05 ha; com 250 UH/ha cabem 12,5 UH.','DEN = UH ÷ (AT ÷ 10.000)'],
+  ['PGT','Polos geradores de tráfego','Micropolo (bairro), PGT 1 (regional), PGT 2 (municipal) e PGT 3 (intermunicipal). Multifamiliar: 1 vaga a cada 3 UH + 5% para visitantes ou 3 vagas, o que for maior.','vagas = ⌈UH ÷ 3⌉ + máx(5%, 3)'],
+  ['NI','Níveis de incomodidade','NI 1: 50/45 dB · NI 2: 55/50 · NI 3: 60/55 · NI 4: 65/60 · NI 5: 70/60 (diurno/noturno). Diurno das 7h às 22h.','—']
+];
+function renderConceitos(){ $('conceitos').innerHTML=CONC.map(([t,n,d,f])=>`<div class="card"><h2><span class="tag ${['IFP'].includes(t)?'am':['IFA','IPV','DEN'].includes(t)?'az':['GA','RE','NI'].includes(t)?'oc':''}">${t}</span> ${n}</h2><p>${d}</p>${f!=='—'?`<p><code>${f}</code></p>`:''}</div>`).join(''); }
+
+/* ===================== RELATÓRIO ===================== */
+const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const RELCSS = `
+.rel{font-family:Poppins,Arial,sans-serif;color:#1E271A;background:#fff;width:780px;margin:0 auto;font-size:11.5px;line-height:1.45}
+.rel *{box-sizing:border-box}
+.rel-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;background:linear-gradient(115deg,#0F2E47,#1D4E73 60%,#4B5E2A);color:#fff;padding:18px 22px;border-radius:10px 10px 0 0}
+.rel-top h1{font-family:Sora,Poppins,sans-serif;font-size:19px;margin:0;color:#E8B53A;font-weight:600}
+.rel-top p{margin:3px 0 0;font-size:11.5px;opacity:.9}
+.rel-top .rel-id{text-align:right;font-size:11px;line-height:1.5}
+.rel-top .rel-id b{display:block;font-size:13px;color:#fff}
+.rel-band{background:#FBF0CF;border-left:5px solid #E8B53A;padding:8px 14px;font-size:10.5px}
+.rel-sec{margin-top:14px;break-inside:avoid;page-break-inside:avoid}
+.rel-sec h2{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#4B5E2A;text-align:center;margin:0 0 6px;font-weight:600;border-bottom:1px solid #D6D9CE;padding-bottom:4px}
+.rel-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #D6D9CE;border-radius:6px;overflow:hidden}
+.rel-grid div{padding:6px 9px;border-right:1px solid #E6E8E0;border-bottom:1px solid #E6E8E0;min-height:38px}
+.rel-grid small{display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#55604C}
+.rel-grid b{font-weight:600;font-size:11.5px}
+.rel-grid i{display:block;font-style:normal;font-size:9.5px;color:#55604C}
+.rel-zona{border:1px solid #D6D9CE;border-left:5px solid #4B5E2A;border-radius:6px;padding:9px 12px}
+.rel-zona b{font-size:13px;color:#0F2E47}
+.rel-zona p{margin:3px 0 0}
+.rel-chips{display:flex;flex-wrap:wrap;gap:5px}
+.rel-chips span{border:1px solid #D6D9CE;border-radius:5px;padding:3px 7px;font-size:10px;background:#F4F5EF}
+.rel-chips span.on{background:#1D4E73;color:#fff;border-color:#1D4E73}
+.rel-chips span b{margin-right:4px}
+.rel-draw{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.rel-draw figure{margin:0;border:1px solid #D6D9CE;border-radius:6px;padding:6px}
+.rel-draw figcaption{font-size:9.5px;font-weight:600;color:#0F2E47;margin-bottom:4px}
+.rel-draw svg{width:100%;height:auto;display:block}
+.rel-t{width:100%;border-collapse:collapse;font-size:10.5px}
+.rel-t th{background:#0F2E47;color:#fff;font-weight:500;text-align:left;padding:5px 6px}
+.rel-t td{border-bottom:1px solid #E6E8E0;padding:5px 6px;vertical-align:top}
+.rel-t td.s{font-weight:700;text-align:center;width:70px}
+.rel-t .ok{color:#3E7D2C}.rel-t .bad{color:#B23A2E}.rel-t .warn{color:#A9780F}.rel-t .na{color:#7d847a}
+.rel-t small{display:block;color:#55604C;font-size:9.5px}
+.rel-obs{margin:0;padding-left:16px}
+.rel-obs li{margin:2px 0}
+.rel-read{background:#FBF0CF;border-left:4px solid #E8B53A;padding:8px 12px;border-radius:5px}
+.rel-att{border:1px solid #D6D9CE;border-radius:6px;padding:9px 12px;font-size:10px;color:#55604C}
+.rel-att b{color:#1E271A}
+.rel-foot{text-align:center;font-size:9px;color:#7d847a;margin-top:10px;border-top:1px solid #D6D9CE;padding-top:6px}
+.rel-kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+.rel-kpi div{background:#F4F5EF;border-radius:6px;padding:6px 8px}
+.rel-kpi small{display:block;font-size:8.5px;text-transform:uppercase;color:#55604C;letter-spacing:.05em}
+.rel-kpi b{font-size:13px;color:#0F2E47}
+.rel-sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px}
+.rel-sign div{border-top:1px solid #1E271A;padding-top:4px;text-align:center;font-size:10px}
+`;
+function svgSolido(html){ return html.replace(/url\(#hP\)/g,'#8DBE5C').replace(/url\(#hV\)/g,'#D3D6CF').replace(/url\(#hE\)/g,'#1D4E73').replace(/<pattern[\s\S]*?<\/pattern>/g,''); }
+function relId(r){ if(window.__relNum) return window.__relNum; const d=new Date(); const p=n=>String(n).padStart(2,'0'); const sig=r.cidade.normalize('NFD').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,3)||'MUN'; return `${sig}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+function tipsPermitidas(r){
+  const Q=quadroDe(r.cidade), Z0=Q[r.zk];
+  if(temRows(Z0)) return Z0.rows.map(x=>({sig:x.sig,nome:x.nome,uso:x.uso==='RM'?'Residencial ou misto':x.uso==='NR'?'Não residencial':'Ambiental',on:x.id===r.tip}));
+  const out=[]; usosDaZona(Z0).forEach(u=>tipsDe(Z0,u).forEach(t=>out.push({sig:t,nome:(TIPNOMES[t]||t).split(' · ')[1]||t,uso:USONOME[u],on:t===r.tip}))); return out;
+}
+function paramsGrid(r){
+  const Z=r.Z, R=r.RW, C=r.C; const it=[];
+  const P=(l,v,i)=>it.push([l,v,i||'']);
+  P('Zona', r.zk, Z.nome);
+  P('Tipologia', r.tipSig, R?R.nome:(TIPNOMES[r.tip]||'').split(' · ')[1]);
+  P('Uso', USONOME[r.uso], R? (R.uso==='RM'?'linha residencial ou misto':'') : '');
+  P('Coeficiente de aproveitamento mínimo', fmt(Z.caMin,2), 'abaixo dele o imóvel é subutilizado');
+  P('Coeficiente de aproveitamento básico', fmt(Z.caBas,2), 'potencial gratuito');
+  P('Coeficiente de aproveitamento máximo', fmt(Z.caMax,2), Z.caMax>Z.caBas?'acima do básico: outorga onerosa':'');
+  P('Taxa de ocupação máxima', pct(Z.TO,0), '');
+  P('Taxa de permeabilidade mínima', pct(Z.TP,0), '');
+  P('Índice de arborização mínimo', Z.IArb>0?pct(Z.IArb,0):'não exigido', Z.iarbIsento?`não exigido em lotes < ${Z.iarbIsento} m²`+(Z.arv250?'; 1 árvore a cada 250 m²':''):'copa equivalente: 12,5 · 38,5 · 78,5 m²');
+  P('Índice de fruição pública mínimo', Z.IFP>0?pct(Z.IFP,0):'não exigido', Z.IFP>0?'acesso público mínimo de 3 m':'');
+  P('Índice de fachada ativa', Z.IFA>0?pct(Z.IFA,0):'não exigido', '');
+  P('Permeabilidade visual da testada', pct(r.ipvMin,0), `uso ${USONOME[r.uso].toLowerCase()}`);
+  P('Gabarito', R?R.altTxt:C.altTxt, C.nome);
+  P('Recuos', R?R.rec.txt:(r.cls==='H'?'1,5 m nas faces com aberturas':'1,5 m até o 3º pav.; acima: frente e fundos 4 m, laterais 3 m'), R&&R.rec.formula?'R = (H − 6) ÷ 10':'');
+  if(R){ P('Frente mínima', R.fr?fmt(R.fr,0)+' m':'—',''); P('Lote mínimo', R.lmin?fmt(R.lmin,0)+' m²':'—',''); P('Lote máximo', lmaxTxt(R.lmax)+(R.lmax==null?'':' m²'), typeof R.lmax==='object'&&R.lmax?'via local / coletora / arterial':''); }
+  else { P('Lote mínimo','125 m²','recomendado 150 m²'); P('Frente mínima','5 m','recomendado 6 m'); }
+  P('Densidade habitacional', Z.denMax>0?`${fmt(Z.denMin,0)} a ${fmt(Z.denMax,0)} UH/ha`:'não se aplica', Z.denMax>0?`${r.uhMin} a ${r.uhMax} UH neste lote`:'');
+  P('Vagas de automóveis', R?R.vAuto:'1 por 3 UH + 5% visitantes', R?'':'');
+  P('Vagas de bicicletas', R?R.vBic:'—', '');
+  P('Polo gerador de tráfego', R?pgtTxt(R.pgt):('até '+Z.pgt), '');
+  P('Incomodidade sonora', Z.db, Z.NI&&Z.NI!=='—'?'NI '+Z.NI:'');
+  P('Antenas 5G', Z.g5, '');
+  if(Z.ptMin) P('Pé-direito mínimo', fmt(Z.ptMin,2)+' m', 'HIS: 2,50 m');
+  if(Z.uhMin) P('Área mínima da unidade', `studio e 1D 40 · 2D 45 · 3D 60 · 4D 70 m²`, '');
+  return it;
+}
+function observacoes(r){
+  const Z=r.Z, R=r.RW, o=[];
+  if(r.cidade==='Campanha/MG'){
+    o.push('Simulação com base na "Proposta de parâmetros — Encontro 10 da LUOPS de Campanha/MG", organizada a partir do levantamento de zoneamento do município (camada Zoneamento do My Maps). Nenhum destes valores foi ainda aprovado ou validado pela prefeitura.');
+    o.push('Os números de CA, TO, TP e recuos apresentados são uma proposta de trabalho da consultoria, não um quadro oficial anexo à LUOPS. Eles devem ser debatidos e confirmados com o município no Encontro 10 e nos encontros seguintes.');
+    o.push('Campos marcados como "a definir" (polos geradores de tráfego, vagas, índice de arborização, decibéis, espaçamento de antenas) ainda não têm proposta porque a consultoria não localizou dado de base para eles; não foram estimados.');
+    o.push('As seis áreas de Zona Mista (ZM 1 a 6) estão simuladas com os mesmos parâmetros; se o grupo de trabalho entender que alguma delas merece parâmetros próprios, o quadro deve ser desdobrado antes da redação final.');
+    o.push('Para a ZEIS, os parâmetros usados são os da ZR1, como referência provisória, já que a proposta ainda não trata separadamente a habitação de interesse social.');
+    o.push('ZEP e ZRO estão simuladas como não edificáveis nesta ferramenta; a zona de risco (geológico e de alagamento) depende de laudo técnico específico para cada área listada (inclusive as antigas CATA 01 a 06), cujo grau de risco o próprio levantamento registra como "a definir".');
+    return o;
+  }
+  if(R){
+    o.push('Térreo é considerado pavimento (nota 5). Pé-direito mínimo de 2,70 m; HIS 2,50 m (notas 7 e 15).');
+    o.push('Tipologias verticais: recuo de frente e fundos de 4 m e laterais de 3 m acima do 3º pavimento (a nota 3 da tabela indica a partir do 3º).');
+    if(R.rec.formula) o.push(`Fórmula de recuos para alturas elevadas: R = (H − 6) ÷ 10. Nesta simulação, H = ${fmt(r.H)} m → R = ${fmt(Math.max(0,(r.H-6)/10),2)} m.`);
+    o.push('Número de UH = densidade × área do lote ÷ 10.000. Mínimo arredonda para cima, máximo para baixo; resultado entre 0 e 1 conta como 1 UH.');
+    o.push('HMP: +25% na densidade; HIS: +50% (notas 14 e 15). HIS e HMP sem número mínimo de vagas; visitantes 5% das UH ou 3 vagas (nota 13).');
+    o.push('Raio de 1.500 m de estações e terminais: sem exigência de vagas para uso residencial (nota 12).');
+    o.push('IArb conta a arborização da calçada; não exigido em lotes abaixo de 300 m² (nota 16); estacionamento descoberto: IArb de 90% (nota 17). A lei exige ao menos 1 árvore a cada 250 m².');
+    o.push('Espaço de fruição pública deve deixar acesso público mínimo de 3 m (nota 8); área coberta de fruição não é computável.');
+    o.push('Piscina não entra na TO, mas é área construída e impermeável (nota 9). Outorga onerosa indicada para tipologias verticais (nota 10).');
+    o.push('Infraestrutura verde: no mínimo 3 itens, obrigatórios os itens I e II.');
+    if(Z.zonaQuente) o.push('Zona Quente: empreendimentos de média densidade devem prever pavimento-garagem.');
+    o.push('Permeabilidade visual da testada: a lei fixa 40% residencial, 60% misto e 80% não residencial; a nota 6 da tabela indica 50% e 80% — prevalência a confirmar.');
+  } else {
+    o.push('Recuos: aberturas obrigatórias para o recuo frontal; empenas cegas dispensam recuo até o 3º pavimento; faces com aberturas 1,5 m; verticais a partir do 4º pavimento com frente e fundos 4 m e laterais 3 m.');
+    o.push('Área não computável: circulação vertical, garagens, fruição pública coberta, varandas até 5 m², terraços e tetos-jardim, entre outros.');
+    o.push('IArb: copa equivalente de 12,5 m² (pequeno), 38,5 m² (médio) e 78,5 m² (grande); árvores da calçada contam se estiverem no alinhamento da testada.');
+    o.push('Infraestrutura verde: no mínimo 6 itens, obrigatórios I e II.');
+    o.push('Valores marcados como referência não constam da minuta e devem ser confirmados no Quadro 1 do município.');
+  }
+  return o;
+}
+function relDados(){ const g=id=>($(id)?$(id).value.trim():''); return {insc:g('rInsc'),quadra:g('rQuadra'),lote:g('rLote'),logr:g('rLogr'),numero:g('rNum'),bairro:g('rBairro'),req:g('rReq'),resp:g('rResp'),obs:g('rObs')}; }
+function quadroZona(r){
+  const Q=quadroDe(r.cidade), Z0=Q[r.zk];
+  if(!temRows(Z0)) return '';
+  const rows=Z0.rows.map(x=>`<tr${x.id===r.tip?' style="background:#DCE8F2"':''}><td><b>${esc(x.sig)}</b><small>${esc(x.nome)}</small></td><td>${x.fr||'—'}</td><td>${x.lmin?fmt(x.lmin,0):'—'}</td><td>${esc(lmaxTxt(x.lmax))}</td><td>${x.denMax?`${fmt(x.denMin,0)}–${fmt(x.denMax,0)}`:'—'}</td><td>${esc(x.altTxt)}</td><td>${fmt(x.caMin,2)} / ${fmt(x.caBas,1)} / ${fmt(x.caMax,1)}</td><td>${pct(x.TO,0)}</td><td>${pct(x.TP,0)}</td><td>${x.IFP?pct(x.IFP,0):'—'}</td><td>${x.IArb?pct(x.IArb,0):'—'}</td></tr>`).join('');
+  return `<div class="rel-sec"><h2>Quadro de parâmetros da zona ${esc(r.zk)}</h2><table class="rel-t"><thead><tr><th>Tipologia</th><th>Frente mín. (m)</th><th>Lote mín. (m²)</th><th>Lote máx. (m²)</th><th>UH/ha</th><th>Altura</th><th>CA mín/bás/máx</th><th>TO</th><th>TP</th><th>IFP</th><th>IArb</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function montarRelatorio(){
+  const r=window.__r, rows=window.__rows; if(!r||r.invalido) return '<p style="padding:20px">Ajuste a simulação até que ela possa ser calculada e gere o relatório novamente.</p>';
+  const d=relDados(); const id=relId(r); const agora=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  const cel=(l,v)=>`<div><small>${l}</small><b>${esc(v||'—')}</b></div>`;
+  const tips=tipsPermitidas(r);
+  const nBad=rows.filter(x=>x.st==='bad').length, nWarn=rows.filter(x=>x.st==='warn').length;
+  const sit = nBad? `${nBad} pendência(s)` : nWarn? 'atende, com pontos de atenção' : 'atende aos parâmetros';
+  const stTxt={ok:'atende',bad:'não atende',warn:'atenção',na:'—'};
+  let leit = $('leitura').innerHTML.replace(/^<b>Leitura:<\/b>\s*/,''); leit = leit.charAt(0).toUpperCase()+leit.slice(1);
+  const pend = rows.filter(x=>x.st==='bad'||x.st==='warn').map(x=>`<li><b>${esc(x.nome)}:</b> ${semTags(x.exig)} — projeto: ${semTags(x.proj)}${x.nota?' ('+esc(x.nota)+')':''}</li>`).join('');
+  return `<div class="rel">
+  <div class="rel-top"><div><h1>Relatório de Simulação Urbanística</h1><p>Prévia informativa de parâmetros urbanísticos · ${r.cidade==='Minuta-base Sebrae MG'?'Modelo da minuta-base Sebrae MG':'Município de '+esc(r.cidade)}</p></div>
+  <div class="rel-id">Simulação<b>${id}</b>Gerada em ${agora}</div></div>
+  <div class="rel-band">Documento informativo gerado por simulação conceitual. Não é certidão nem alvará e não substitui a consulta oficial ao município.</div>
+
+  <div class="rel-sec"><h2>Dados cadastrais</h2><div class="rel-grid">
+    ${cel('Inscrição cadastral',d.insc)}${cel('Quadra',d.quadra)}${cel('Lote',d.lote)}
+    ${cel('Logradouro',d.logr)}${cel('Número',d.numero)}${cel('Bairro',d.bairro)}
+    ${cel('Área do lote',fm2(r.AT))}${cel('Testada × profundidade',`${fmt(r.T)} × ${fmt(r.P)} m`)}${cel('Via de acesso',r.RW?r.via:'—')}
+    ${cel('Requerente',d.req)}${cel('Responsável técnico',d.resp)}${cel('Município',r.cidade)}
+  </div></div>
+
+  <div class="rel-sec"><h2>Zoneamento</h2><div class="rel-zona"><b>${esc(r.zk)} — ${esc(r.Z.nome)}</b><p>${esc(r.Z.obs||'')}</p>
+  <p><b style="font-size:11px">Incomodidade:</b> ${esc(r.Z.db)} · <b style="font-size:11px">5G:</b> ${esc(r.Z.g5)}${r.Z.cnae?` · <b style="font-size:11px">Atividades (CNAE):</b> ${esc(r.Z.cnae)}`:''}</p></div></div>
+
+  <div class="rel-sec"><h2>Tipologias permitidas na zona</h2><div class="rel-chips">${tips.map(t=>`<span class="${t.on?'on':''}"><b>${esc(t.sig)}</b>${esc(t.nome)} · ${esc(t.uso)}</span>`).join('')}</div>
+  <p style="font-size:10px;color:#55604C;margin:5px 0 0">Em destaque, a tipologia simulada.</p></div>
+
+  <div class="rel-sec"><h2>Parâmetros urbanísticos da tipologia ${esc(r.tipSig)}</h2><div class="rel-grid">${paramsGrid(r).map(([l,v,i])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b>${i?`<i>${esc(i)}</i>`:''}</div>`).join('')}</div></div>
+
+  ${quadroZona(r)}
+
+  <div class="rel-sec"><h2>Observações dos parâmetros</h2><ul class="rel-obs">${observacoes(r).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+
+  <div class="rel-sec"><h2>Simulação do projeto</h2>
+    <div class="rel-kpi">
+      <div><small>Uso</small><b>${esc(USONOME[r.uso])}</b></div><div><small>Pavimentos</small><b>${r.n} · ${fmt(r.H)} m</b></div>
+      <div><small>Área construída</small><b>${fm2(r.Ac)}</b></div><div><small>Projeção</small><b>${fm2(r.Abase)}</b></div>
+      <div><small>${r.uso==='NR'?'Área NR':'Unidades'}</small><b>${r.uso==='NR'?fm2(r.areaNR):r.UH}</b></div><div><small>Situação</small><b style="font-size:11px">${sit}</b></div>
+    </div>
+    <div class="rel-draw"><figure><figcaption>Planta de implantação</figcaption>${svgSolido($('svgPlanta').innerHTML)}</figure>
+    <div style="display:grid;gap:10px"><figure><figcaption>Volumetria</figcaption>${svgSolido($('svgVol').innerHTML)}</figure><figure><figcaption>Corte esquemático</figcaption>${svgSolido($('svgCorte').innerHTML)}</figure></div></div>
+    <p style="font-size:9.5px;color:#55604C;margin:5px 0 0">Legenda: azul = edificação; verde = área permeável; cinza = pavimentado; amarelo = fruição pública e fachada ativa; ocre = recuos. Desenho conceitual, sem escala de projeto.</p>
+  </div>
+
+  <div class="rel-sec"><h2>Conferência dos parâmetros</h2><table class="rel-t"><thead><tr><th>Parâmetro</th><th>Exigência</th><th>No projeto</th><th>Situação</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td><b>${esc(x.nome)}</b></td><td>${esc(semTags(x.exig))}${x.sub?`<small>${esc(semTags(x.sub))}</small>`:''}</td><td>${esc(semTags(x.proj))}${x.nota?`<small>${esc(x.nota)}</small>`:''}</td><td class="s ${x.st}">${stTxt[x.st]}</td></tr>`).join('')}
+  </tbody></table></div>
+
+  <div class="rel-sec"><h2>Leitura da simulação</h2><div class="rel-read">${leit}</div>${pend?`<p style="margin:8px 0 3px;font-weight:600">Pontos a verificar</p><ul class="rel-obs">${pend}</ul>`:''}${d.obs?`<p style="margin:8px 0 0"><b>Observações do responsável:</b> ${esc(d.obs)}</p>`:''}</div>
+
+  <div class="rel-sec"><div class="rel-att"><b>Atenção.</b> Este relatório é uma prévia informativa gerada a partir dos dados digitados e de uma simulação geométrica simplificada (projeção retangular, pavimentos iguais, unidades estimadas com 85% da área residencial). Não é certidão, não tem protocolo e não confere direito adquirido. Os parâmetros reproduzem a legislação ${temRows(quadroDe(r.cidade)[r.zk])?'em elaboração':'modelo'} na data de geração e estão sujeitos a alterações. Em caso de dúvida, valem a legislação vigente e a análise do órgão municipal competente.</div></div>
+  <div class="rel-sec"><h2>Declaração de responsabilidade</h2><div class="rel-att" style="color:#1E271A;font-size:10.5px">O responsável técnico declara, sob as penas da lei, que as informações prestadas nesta simulação são verdadeiras e assume total responsabilidade pelo que está sendo declarado, inclusive pela conformidade destas informações com todos os demais documentos que serão anexados na abertura do processo (projetos, memoriais, documentos do imóvel e certidões). Divergências entre o declarado, a situação real do imóvel e os documentos apresentados são de sua inteira responsabilidade.</div></div>
+  <div class="rel-sign"><div>${esc(d.resp)||'Responsável técnico'}</div><div>${esc(d.req)||'Requerente'}</div></div>
+  <div class="rel-foot">Relatório ${id} · gerado em ${agora} pela Consulta Urbanística</div>
+  </div>`;
+}
+function relTexto(){
+  const r=window.__r, rows=window.__rows; if(!r||r.invalido) return '';
+  const d=relDados();
+  const L=[`RELATÓRIO DE SIMULAÇÃO URBANÍSTICA – ${r.cidade}`,`Simulação ${relId(r)} · ${new Date().toLocaleString('pt-BR')}`,'',
+    `Lote: ${fm2(r.AT)} (${fmt(r.T)} × ${fmt(r.P)} m)`+(d.logr?` · ${d.logr} ${d.numero}, ${d.bairro}`:'')+(d.insc?` · inscrição ${d.insc}`:''),
+    `Zona: ${r.zk} – ${r.Z.nome}`,`Tipologia: ${r.tipSig} · uso ${USONOME[r.uso].toLowerCase()}`,'','PARÂMETROS DA TIPOLOGIA',
+    ...paramsGrid(r).map(([l,v,i])=>`- ${l}: ${v}${i?' ('+i+')':''}`),'','CONFERÊNCIA',
+    ...rows.map(x=>`- ${x.nome}: exigido ${semTags(x.exig)} | projeto ${semTags(x.proj)}${x.nota?' – '+x.nota:''} | ${({ok:'atende',bad:'não atende',warn:'atenção',na:'—'})[x.st]}`),'','OBSERVAÇÕES',...observacoes(r).map(x=>'- '+x),'',
+    'DECLARAÇÃO DE RESPONSABILIDADE','O responsável técnico declara, sob as penas da lei, que as informações prestadas nesta simulação são verdadeiras e assume total responsabilidade pelo que está sendo declarado, inclusive pela conformidade destas informações com todos os demais documentos que serão anexados na abertura do processo (projetos, memoriais, documentos do imóvel e certidões). Divergências entre o declarado, a situação real do imóvel e os documentos apresentados são de sua inteira responsabilidade.','',
+    'Documento informativo gerado por simulação; não substitui a consulta oficial ao município.'];
+  return L.join('\n');
+}
+function abrirRelatorio(){ novaEmissao(); atualizarSelo(); $('relModal').hidden=false; document.body.style.overflow='hidden'; atualizarRelatorio(); $('relFechar').focus(); }
+function fecharRelatorio(){ const volta=emissao&&emissao.reabertura; window.__relNum=null; emissao=null; if(volta) setTimeout(()=>abrir('crm'),0); $('relModal').hidden=true; document.body.style.overflow=''; $('btnRelatorio').focus(); }
+function atualizarRelatorio(){ $('relDoc').innerHTML = `<style>${RELCSS}</style>` + montarRelatorio(); }
+const dl=true; /* download nativo do navegador; sempre disponível fora do sandbox do Claude */
+async function salvarArquivo(nome,data,toast){
+  try{
+    const blob = data instanceof Blob ? data : new Blob([data],{type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); },1000);
+    flash(toast,'Arquivo enviado para download'); return true;
+  }catch(e){ console.error(e); flash(toast,'Não foi possível baixar'); return false; }
+}
+function nomeArq(ext){ const r=window.__r; return `relatorio-${relId(r)}-${r.zk}-${r.tipSig}.${ext}`.replace(/[^\w.\-]/g,'_'); }
+function relHTMLDoc(){ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${relId(window.__r)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Sora:wght@600&display=swap" rel="stylesheet"><meta name="viewport" content="width=840"><style>@page{size:A4;margin:10mm}body{margin:24px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}${RELCSS}.rel-t tr,.rel-grid div,figure{break-inside:avoid}@media print{body{margin:0}.rel{width:100%}}</style></head><body>${montarRelatorio()}</body></html>`; }
+/* ===================== PDF NATIVO (pdf-lib, vetorial) ===================== */
+const PDFLIB_URL='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+function carregarPdfLib(){ return new Promise((res,rej)=>{ if(window.PDFLib) return res(window.PDFLib); const s=document.createElement('script'); s.src=PDFLIB_URL; s.onload=()=>window.PDFLib?res(window.PDFLib):rej(new Error('lib')); s.onerror=()=>rej(new Error('lib')); document.head.appendChild(s); }); }
+const WIN_EXTRA='–—‘’‚“”„•…€‰Š‹›ŒŽšœžŸ†‡ˆ˜™';
+function safe(t){ t=String(t==null?'':t).replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[−‐‑]/g,'-').replace(/→/g,'->').replace(/[   ​]/g,' ').replace(/[✓✕✅]/g,'');
+  let o=''; for(const ch of t){ const c=ch.codePointAt(0); if((c>=32&&c<127)||(c>=160&&c<256)||WIN_EXTRA.includes(ch)) o+=ch; else if(c===10) o+=' '; } return o; }
+function svgParaPng(html){ return new Promise(res=>{
+  try{
+    let s=svgSolido(html||'').trim(); if(!s.startsWith('<svg')) return res(null);
+    const vb=(s.match(/viewBox="([^"]+)"/)||[])[1]; if(!vb) return res(null);
+    const [,,vw,vh]=vb.split(/[ ,]+/).map(Number); const W=1400, H=Math.round(W*vh/vw);
+    s=s.replace('<svg',`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="font-family:Helvetica,Arial,sans-serif"`);
+    const img=new Image();
+    img.onload=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.drawImage(img,0,0,W,H);
+      c.toBlob(b=>{ if(!b) return res(null); b.arrayBuffer().then(buf=>res({buf,w:vw,h:vh})).catch(()=>res(null)); },'image/png'); };
+    img.onerror=()=>res(null);
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+  }catch(e){ res(null); }
+}); }
+async function gerarPDFBytes(){
+  const PDFLib=await carregarPdfLib(); const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const r=window.__r, rows=window.__rows; const d=relDados(); const id=relId(r);
+  const agora=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  const modoQ=temRows(quadroDe(r.cidade)[r.zk]);
+  const doc=await PDFDocument.create(); doc.setTitle(`Relatório ${id}`); doc.setAuthor(d.resp||'Consulta Urbanística');
+  const F=await doc.embedFont(StandardFonts.Helvetica), FB=await doc.embedFont(StandardFonts.HelveticaBold);
+  const CK={azulEsc:'#0F2E47',azul:'#1D4E73',musgo:'#4B5E2A',musgoEsc:'#34421C',musgoCl:'#E6ECD8',amar:'#E8B53A',amarCl:'#FBF0CF',tinta:'#1E271A',cinza:'#55604C',linha:'#D6D9CE',papel:'#F4F5EF',ok:'#3E7D2C',bad:'#B23A2E',warn:'#A9780F',na:'#7D847A',branco:'#FFFFFF',azulCl:'#DCE8F2',ocre:'#A9780F'};
+  const col=k=>{ const h=(CK[k]||k).slice(1); const n=parseInt(h,16); return rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); };
+  const PW=595.28, PH=841.89, M=34, W=PW-2*M, BOTTOM=42;
+  const pages=[]; let page, y;
+  const txt=(t,x,yy,size,font=F,c='tinta')=>page.drawText(safe(t),{x,y:yy,size,font,color:col(c)});
+  const tw=(t,font,size)=>font.widthOfTextAtSize(safe(t),size);
+  function wrap(t,font,size,maxW){ const words=safe(t).split(/\s+/).filter(w=>w.length); const out=[]; let cur='';
+    for(const w of words){ const tr=cur?cur+' '+w:w; if(font.widthOfTextAtSize(tr,size)<=maxW){ cur=tr; continue; }
+      if(cur) out.push(cur);
+      if(font.widthOfTextAtSize(w,size)>maxW){ let part=''; for(const ch of w){ if(font.widthOfTextAtSize(part+ch,size)>maxW){ out.push(part); part=ch; } else part+=ch; } cur=part; } else cur=w; }
+    if(cur) out.push(cur); return out.length?out:['']; }
+  function novaPagina(primeira){ page=doc.addPage([PW,PH]); pages.push(page);
+    if(primeira){ y=PH-M; return; }
+    page.drawRectangle({x:0,y:PH-22,width:PW,height:22,color:col('azulEsc')});
+    page.drawRectangle({x:0,y:PH-24.5,width:PW,height:2.5,color:col('musgo')});
+    txt('Relatório de Simulação Urbanística',M,PH-15,8.5,FB,'amar');
+    const s=`${id} · ${r.zk} · ${r.tipSig}`; txt(s,PW-M-tw(s,F,8),PH-15,8,F,'branco');
+    y=PH-24.5-14; }
+  const ensure=h=>{ if(y-h<BOTTOM){ novaPagina(false); return true; } return false; };
+  function tituloSec(t){ ensure(46); y-=10; const s=safe(t.toUpperCase()); const w=tw(s,FB,7.5); txt(s,(PW-w)/2,y-8,7.5,FB,'musgo'); y-=13;
+    page.drawLine({start:{x:M,y},end:{x:PW-M,y},thickness:.6,color:col('linha')}); y-=7; }
+  function grade(cells,cols=3){ const cw=W/cols, pad=5;
+    for(let i=0;i<cells.length;i+=cols){ const row=cells.slice(i,i+cols);
+      const lay=row.map(([l,v,inf])=>({l:wrap(String(l).toUpperCase(),F,6,cw-2*pad),v:wrap(v||'—',FB,8.5,cw-2*pad),i:inf?wrap(inf,F,7,cw-2*pad):[]}));
+      const h=Math.max(...lay.map(c=>c.l.length*7.5+1+c.v.length*10.5+c.i.length*8.5))+2*pad;
+      ensure(h);
+      for(let j=0;j<cols;j++){ const x=M+j*cw; page.drawRectangle({x,y:y-h,width:cw,height:h,color:col('branco'),borderColor:col('linha'),borderWidth:.6});
+        const c=lay[j]; if(!c) continue; let yy=y-pad;
+        c.l.forEach(s=>{ yy-=6.3; txt(s,x+pad,yy,6,F,'cinza'); yy-=1.2; }); yy-=1;
+        c.v.forEach(s=>{ yy-=8.5; txt(s,x+pad,yy,8.5,FB,'tinta'); yy-=2; });
+        c.i.forEach(s=>{ yy-=7; txt(s,x+pad,yy,7,F,'cinza'); yy-=1.5; }); }
+      y-=h; } }
+  function caixa(linhas,bg,bar,size=8.3,font=F,borda){ const pad=8, mw=W-2*pad-(bar?4:0); const ls=[]; linhas.forEach(([t,f])=>wrap(t,f||font,size,mw).forEach((s,k)=>ls.push([s,f||font])));
+    const lh=size*1.38; const h=ls.length*lh+2*pad-2; ensure(h+4);
+    page.drawRectangle({x:M,y:y-h,width:W,height:h,color:bg?col(bg):undefined,borderColor:borda?col(borda):undefined,borderWidth:borda?.6:0});
+    if(bar) page.drawRectangle({x:M,y:y-h,width:4,height:h,color:col(bar)});
+    let yy=y-pad; ls.forEach(([s,f])=>{ yy-=size; txt(s,M+pad+(bar?4:0),yy,size,f,'tinta'); yy-=lh-size; }); y-=h+4; }
+  function bullets(list,size=8.3){ const ind=10, mw=W-ind;
+    list.forEach(t=>{ const ls=wrap(t,F,size,mw); const h=ls.length*size*1.35+2; ensure(h); txt('•',M+2,y-size,size,FB,'musgo');
+      ls.forEach(s=>{ y-=size; txt(s,M+ind,y,size,F,'tinta'); y-=size*.35; }); y-=2; }); }
+  function tabela(head,fr,data,hl){ const ws=fr.map(f=>f*W), pad=4;
+    const cab=()=>{ const lay=head.map((h,i)=>wrap(h,FB,7.3,ws[i]-2*pad)); const h=Math.max(...lay.map(l=>l.length))*9+2*pad; ensure(h+24);
+      page.drawRectangle({x:M,y:y-h,width:W,height:h,color:col('azulEsc')}); let x=M;
+      lay.forEach((ls,i)=>{ let yy=y-pad; ls.forEach(s=>{ yy-=7.3; txt(s,x+pad,yy,7.3,FB,'branco'); yy-=1.7; }); x+=ws[i]; }); y-=h; };
+    cab();
+    data.forEach((row,ri)=>{ const lay=row.map((c,i)=>({m:wrap(c.t,c.b?FB:F,7.8,ws[i]-2*pad),s:c.s?wrap(c.s,F,6.6,ws[i]-2*pad):[],c:c.c,b:c.b}));
+      const h=Math.max(...lay.map(c=>c.m.length*9.8+c.s.length*8.2))+2*pad;
+      if(y-h<BOTTOM){ novaPagina(false); cab(); }
+      if(hl===ri) page.drawRectangle({x:M,y:y-h,width:W,height:h,color:col('azulCl')});
+      let x=M; lay.forEach((c,i)=>{ let yy=y-pad; c.m.forEach(s=>{ yy-=7.8; txt(s,x+pad,yy,7.8,c.b?FB:F,c.c||'tinta'); yy-=2; }); c.s.forEach(s=>{ yy-=6.6; txt(s,x+pad,yy,6.6,F,'cinza'); yy-=1.6; }); x+=ws[i]; });
+      y-=h; page.drawLine({start:{x:M,y},end:{x:M+W,y},thickness:.5,color:col('linha')}); }); }
+  function chips(list){ const hC=15, g=4; ensure(hC+g);
+    let x=M; list.forEach(t=>{ const a=safe(t.sig)+' ', b=safe(`${t.nome} · ${t.uso}`); const w=tw(a,FB,7.3)+tw(b,F,7.3)+10;
+      if(x+w>M+W){ x=M; y-=hC+g; ensure(hC+g); }
+      page.drawRectangle({x,y:y-hC,width:w,height:hC,color:col(t.on?'azul':'papel'),borderColor:col(t.on?'azul':'linha'),borderWidth:.6});
+      txt(a,x+5,y-10.3,7.3,FB,t.on?'branco':'tinta'); txt(b,x+5+tw(a,FB,7.3),y-10.3,7.3,F,t.on?'branco':'tinta'); x+=w+g; });
+    y-=hC+g; }
+
+  /* ---------- página 1: cabeçalho ---------- */
+  novaPagina(true);
+  const hH=80;
+  page.drawRectangle({x:0,y:PH-hH,width:PW,height:hH,color:col('azulEsc')});
+  { const A=[15,46,71], B=[29,78,115], C2=[75,94,42], n=24, x0=PW*0.35;
+    for(let k=0;k<n;k++){ const f=k/(n-1); const [p,q,t]=f<0.6?[A,B,f/0.6]:[B,C2,(f-0.6)/0.4]; const c=p.map((v,i)=>(v+(q[i]-v)*t)/255);
+      page.drawRectangle({x:x0+k*(PW-x0)/n,y:PH-hH,width:(PW-x0)/n+1,height:hH,color:rgb(c[0],c[1],c[2])}); } }
+  page.drawRectangle({x:0,y:PH-hH-3,width:PW,height:3,color:col('musgo')});
+  txt('Relatório de Simulação Urbanística',M,PH-34,18,FB,'amar');
+  txt(`Prévia informativa de parâmetros urbanísticos · ${r.cidade==='Minuta-base Sebrae MG'?'Modelo da minuta-base Sebrae MG':'Município de '+r.cidade}`,M,PH-51,9,F,'branco');
+  const rx=s=>PW-M-tw(s,FB,11);
+  txt('Simulação',PW-M-tw('Simulação',F,8),PH-34,8,F,'branco'); txt(id,rx(id),PH-48,11,FB,'branco'); const ge='Gerada em '+agora; txt(ge,PW-M-tw(ge,F,8),PH-61,8,F,'branco');
+  y=PH-hH-3-8;
+  caixa([['Documento informativo gerado por simulação conceitual. Não é certidão nem alvará e não substitui a consulta oficial ao município.']],'amarCl','amar',7.8);
+
+  tituloSec('Dados cadastrais');
+  grade([['Inscrição cadastral',d.insc],['Quadra',d.quadra],['Lote',d.lote],['Logradouro',d.logr],['Número',d.numero],['Bairro',d.bairro],
+    ['Área do lote',fm2(r.AT)],['Testada × profundidade',`${fmt(r.T)} × ${fmt(r.P)} m`],['Via de acesso',r.RW?r.via:'—'],['Requerente',d.req],['Responsável técnico',d.resp],['Município',r.cidade]]);
+
+  tituloSec('Zoneamento');
+  caixa([[`${r.zk} — ${r.Z.nome}`,FB],[r.Z.obs||''],[`Incomodidade: ${r.Z.db} · 5G: ${r.Z.g5}`],...(r.Z.cnae?[[`Atividades permitidas (CNAE): ${r.Z.cnae}`]]:[])].filter(x=>x[0]),'branco','musgo',8.3,F,'linha');
+
+  tituloSec('Tipologias permitidas na zona');
+  chips(tipsPermitidas(r));
+  txt('Em destaque, a tipologia simulada.',M,y-7,7,F,'cinza'); y-=11;
+
+  tituloSec(`Parâmetros urbanísticos da tipologia ${r.tipSig}`);
+  grade(paramsGrid(r));
+
+  if(modoQ){ const Z0=quadroDe(r.cidade)[r.zk]; let hl=-1;
+    const data=Z0.rows.map((x,i)=>{ if(x.id===r.tip) hl=i; return [{t:x.sig,b:true,s:x.nome},{t:x.fr?String(x.fr):'—'},{t:x.lmin?fmt(x.lmin,0):'—'},{t:lmaxTxt(x.lmax)},{t:x.denMax?`${fmt(x.denMin,0)}–${fmt(x.denMax,0)}`:'—'},{t:x.altTxt},{t:`${fmt(x.caMin,2)} / ${fmt(x.caBas,1)} / ${fmt(x.caMax,1)}`},{t:pct(x.TO,0)},{t:pct(x.TP,0)},{t:x.IFP?pct(x.IFP,0):'—'},{t:x.IArb?pct(x.IArb,0):'—'}]; });
+    tituloSec(`Quadro de parâmetros da zona ${r.zk}`);
+    tabela(['Tipologia','Frente mín. (m)','Lote mín. (m²)','Lote máx. (m²)','UH/ha','Altura','CA mín/bás/máx','TO','TP','IFP','IArb'],[.17,.07,.07,.12,.09,.12,.13,.06,.06,.06,.05],data,hl); }
+
+  tituloSec('Observações dos parâmetros');
+  bullets(observacoes(r));
+
+  /* ---------- simulação: indicadores e desenhos ---------- */
+  tituloSec('Simulação do projeto');
+  const nBad=rows.filter(x=>x.st==='bad').length, nWarn=rows.filter(x=>x.st==='warn').length;
+  const kpis=[['Uso',USONOME[r.uso]],['Pavimentos',`${r.n} · ${fmt(r.H)} m`],['Área construída',fm2(r.Ac)],['Projeção',fm2(r.Abase)],[r.uso==='NR'?'Área NR':'Unidades',r.uso==='NR'?fm2(r.areaNR):String(r.UH)],['Situação',nBad?`${nBad} pendência(s)`:nWarn?'atende, com atenção':'atende']];
+  ensure(36); const kw=(W-5*5)/6;
+  kpis.forEach(([l,v],i)=>{ const x=M+i*(kw+5); page.drawRectangle({x,y:y-32,width:kw,height:32,color:col('papel')}); txt(l.toUpperCase(),x+6,y-11,6,F,'cinza'); const vs=wrap(v,FB,v.length>14?7.5:10,kw-10); vs.slice(0,2).forEach((s,k)=>txt(s,x+6,y-23-k*8,v.length>14?7.5:10,FB,'azulEsc')); });
+  y-=38;
+  const [ip,iv,ic]=await Promise.all([svgParaPng($('svgPlanta').innerHTML),svgParaPng($('svgVol').innerHTML),svgParaPng($('svgCorte').innerHTML)]);
+  const emb=async o=>o?{img:await doc.embedPng(o.buf),w:o.w,h:o.h}:null;
+  const P1=await emb(ip), P2=await emb(iv), P3=await emb(ic);
+  const gap=10, lw=W*0.5-gap/2, rw=W*0.5-gap/2, cap=13, fp=5;
+  const hOf=(im,w)=>im? (w-2*fp)*im.h/im.w : 0;
+  let hp=hOf(P1,lw), hv=hOf(P2,rw), hc=hOf(P3,rw);
+  const maxUse=PH-M-24-BOTTOM-40;
+  let esc2=1; const tot=()=>Math.max(hp+cap+2*fp, hv+hc+2*(cap+2*fp)+gap);
+  if(tot()>maxUse) esc2=maxUse/tot();
+  hp*=esc2; hv*=esc2; hc*=esc2;
+  ensure(tot()*1+4);
+  const quadro=(im,x,w,h,titulo,yy)=>{ const H=h+cap+2*fp; page.drawRectangle({x,y:yy-H,width:w,height:H,color:col('branco'),borderColor:col('linha'),borderWidth:.6});
+    txt(titulo,x+fp,yy-fp-7.5,7.5,FB,'azulEsc'); if(im){ const iw=(w-2*fp)*esc2; page.drawImage(im.img,{x:x+(w-iw)/2,y:yy-H+fp,width:iw,height:h}); } return H; };
+  const y0=y; quadro(P1,M,lw,hp,'Planta de implantação',y0);
+  const hv1=quadro(P2,M+lw+gap,rw,hv,'Volumetria',y0); quadro(P3,M+lw+gap,rw,hc,'Corte esquemático',y0-hv1-gap);
+  y=y0-tot()-4;
+  const leg=[['Edificação','azul'],['Área permeável','#8DBE5C'],['Pavimentado','#D3D6CF'],['Fruição pública','amarCl'],['Fachada ativa','amar'],['Recuos','ocre']];
+  ensure(14); let lx=M; leg.forEach(([t,c])=>{ page.drawRectangle({x:lx,y:y-9,width:8,height:8,color:col(c),borderColor:col('linha'),borderWidth:.4}); txt(t,lx+11,y-8,7,F,'cinza'); lx+=tw(t,F,7)+24; }); y-=14;
+  txt('Desenho conceitual, sem escala de projeto.',M,y-7,6.8,F,'cinza'); y-=12;
+
+  /* ---------- conferência ---------- */
+  tituloSec('Conferência dos parâmetros');
+  const stTxt={ok:'atende',bad:'não atende',warn:'atenção',na:'—'};
+  tabela(['Parâmetro','Exigência','No projeto','Situação'],[.21,.33,.33,.13],rows.map(x=>[{t:x.nome,b:true},{t:semTags(x.exig),s:x.sub?semTags(x.sub):''},{t:semTags(x.proj),s:x.nota||''},{t:stTxt[x.st],b:true,c:x.st}]));
+
+  tituloSec('Leitura da simulação');
+  let leit=semTags($('leitura').innerHTML.replace(/^<b>Leitura:<\/b>\s*/,'')); leit=leit.charAt(0).toUpperCase()+leit.slice(1);
+  caixa([[leit]],'amarCl','amar',8.3);
+  const pend=rows.filter(x=>x.st==='bad'||x.st==='warn').map(x=>`${x.nome}: ${semTags(x.exig)} — projeto: ${semTags(x.proj)}${x.nota?' ('+x.nota+')':''}`);
+  if(pend.length){ ensure(20); txt('Pontos a verificar',M,y-9,8.5,FB,'tinta'); y-=14; bullets(pend); }
+  if(d.obs){ ensure(20); caixa([['Observações do responsável: ',FB],[d.obs]],'papel',null,8.3); }
+
+  y-=6;
+  caixa([['Atenção. ',FB],[`Este relatório é uma prévia informativa gerada a partir dos dados digitados e de uma simulação geométrica simplificada (projeção retangular, pavimentos iguais, unidades estimadas com 85% da área residencial). Não é certidão, não tem protocolo e não confere direito adquirido. Os parâmetros reproduzem a legislação ${modoQ?'em elaboração':'modelo'} na data de geração e estão sujeitos a alterações. Em caso de dúvida, valem a legislação vigente e a análise do órgão municipal competente.`]],'branco',null,7.6,F,'linha');
+  tituloSec('Declaração de responsabilidade');
+  caixa([['O responsável técnico declara, sob as penas da lei, que as informações prestadas nesta simulação são verdadeiras e assume total responsabilidade pelo que está sendo declarado, inclusive pela conformidade destas informações com todos os demais documentos que serão anexados na abertura do processo (projetos, memoriais, documentos do imóvel e certidões). Divergências entre o declarado, a situação real do imóvel e os documentos apresentados são de sua inteira responsabilidade.']],'branco','azul',8.3,F,'linha');
+  ensure(56); y-=34; const sw=(W-40)/2;
+  [[d.resp||'Responsável técnico',M],[d.req||'Requerente',M+sw+40]].forEach(([t,x])=>{ page.drawLine({start:{x,y},end:{x:x+sw,y},thickness:.7,color:col('tinta')}); txt(t,x+(sw-tw(t,F,8))/2,y-11,8,F,'tinta'); });
+  y-=18;
+
+  const N=pages.length;
+  pages.forEach((p,i)=>{ page=p; page.drawLine({start:{x:M,y:28},end:{x:PW-M,y:28},thickness:.5,color:col('linha')});
+    const t=`Relatório ${id} · gerado em ${agora} pela Consulta Urbanística`; txt(t,M,18,6.8,F,'na');
+    const pg=`página ${i+1} de ${N}`; txt(pg,PW-M-tw(pg,F,6.8),18,6.8,F,'na'); });
+  return await doc.save();
+}
+async function baixarPDF(){
+  if(!dl){ flash('toast3','Download indisponível nesta visualização; use “Copiar texto”.'); return; }
+  flash('toast3','Gerando PDF…');
+  let bytes;
+  try{ bytes=await gerarPDFBytes(); }
+  catch(e){ console.error(e); flash('toast3','Não foi possível montar o PDF aqui; use “Baixar HTML” e imprima em PDF.'); return; }
+  if(await salvarArquivo(nomeArq('pdf'),new Blob([bytes],{type:'application/pdf'}),'toast3')) registrarEmissao('pdf');
+}
+
+/* ===================== WORD (.docx) ===================== */
+const DOCXLIB_URL='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+function carregarDocxLib(){ return new Promise((res,rej)=>{ if(window.docx) return res(window.docx); const s=document.createElement('script'); s.src=DOCXLIB_URL; s.onload=()=>window.docx?res(window.docx):rej(new Error('lib')); s.onerror=()=>rej(new Error('lib')); document.head.appendChild(s); }); }
+async function gerarWordBlob(){
+  const D=await carregarDocxLib();
+  const {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType,Table,TableRow,TableCell,WidthType,BorderStyle,ShadingType,PageBreak}=D;
+  const r=window.__r, rows=window.__rows; const d=relDados(); const id=relId(r);
+  const agora=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  const modoQ=temRows(quadroDe(r.cidade)[r.zk]);
+  const COR={azul:'1D4E73',azulEsc:'0F2E47',musgo:'4B5E2A',amar:'E8B53A',amarCl:'FBF0CF',cinza:'55604C',ok:'3E7D2C',bad:'B23A2E',warn:'A9780F',na:'7D847A'};
+  const noBorda={top:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},left:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},right:{style:BorderStyle.NONE,size:0,color:'FFFFFF'}};
+  const linBorda={top:{style:BorderStyle.SINGLE,size:4,color:'D6D9CE'},bottom:{style:BorderStyle.SINGLE,size:4,color:'D6D9CE'},left:{style:BorderStyle.SINGLE,size:4,color:'D6D9CE'},right:{style:BorderStyle.SINGLE,size:4,color:'D6D9CE'}};
+  const p=(text,opts)=>new Paragraph(Object.assign({children:[new TextRun(Object.assign({text:String(text==null?'—':text)},opts&&opts.run||{}))]},opts&&opts.par||{}));
+  const h2=text=>new Paragraph({text,heading:HeadingLevel.HEADING_2,spacing:{before:260,after:100},border:{bottom:{style:BorderStyle.SINGLE,size:6,color:COR.musgo}}});
+  const celula=(text,opts={})=>new TableCell({width:{size:opts.pct||0,type:WidthType.PERCENTAGE},shading:opts.bg?{type:ShadingType.CLEAR,fill:opts.bg}:undefined,borders:linBorda,margins:{top:60,bottom:60,left:90,right:90},children:[new Paragraph({children:[new TextRun({text:String(text==null?'—':text),bold:!!opts.bold,size:opts.size||18,color:opts.color})]})]});
+  const linhaTab=(cels)=>new TableRow({children:cels});
+  const tabelaSimples=(linhas,fr)=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:linhas.map((row,ri)=>linhaTab(row.map((c,ci)=>celula(c.t,{pct:fr?fr[ci]:undefined,bold:c.b,bg:ri===0?COR.azulEsc:undefined,color:ri===0?'FFFFFF':undefined,size:c.b?19:18}))))});
+  const children=[];
+  children.push(new Paragraph({text:'Relatório de Simulação Urbanística',heading:HeadingLevel.TITLE,spacing:{after:40}}));
+  children.push(p(`Prévia informativa de parâmetros urbanísticos · ${r.cidade==='Minuta-base Sebrae MG'?'Modelo da minuta-base Sebrae MG':'Município de '+r.cidade}`,{run:{italics:true,color:COR.cinza,size:20},par:{spacing:{after:60}}}));
+  children.push(p(`${id} · gerado em ${agora}`,{run:{size:18,color:COR.cinza},par:{spacing:{after:200}}}));
+  children.push(new Paragraph({shading:{type:ShadingType.CLEAR,fill:COR.amarCl},border:{left:{style:BorderStyle.SINGLE,size:24,color:COR.amar}},spacing:{before:40,after:200},children:[new TextRun({text:'Documento informativo gerado por simulação conceitual. Não é certidão nem alvará e não substitui a consulta oficial ao município.',size:18})]}));
+
+  children.push(h2('Dados cadastrais'));
+  children.push(tabelaSimples([
+    [{t:'Campo',b:true},{t:'Valor',b:true}],
+    [{t:'Inscrição cadastral'},{t:d.insc}],[{t:'Quadra'},{t:d.quadra}],[{t:'Lote'},{t:d.lote}],
+    [{t:'Logradouro'},{t:d.logr}],[{t:'Número'},{t:d.numero}],[{t:'Bairro'},{t:d.bairro}],
+    [{t:'Área do lote'},{t:fm2(r.AT)}],[{t:'Testada × profundidade'},{t:`${fmt(r.T)} × ${fmt(r.P)} m`}],
+    [{t:'Requerente'},{t:d.req}],[{t:'Responsável técnico'},{t:d.resp}],[{t:'Município'},{t:r.cidade}]
+  ],[35,65]));
+
+  children.push(h2('Zoneamento'));
+  children.push(p(`${r.zk} — ${r.Z.nome}`,{run:{bold:true},par:{spacing:{after:40}}}));
+  if(r.Z.obs) children.push(p(r.Z.obs,{par:{spacing:{after:40}}}));
+  children.push(p(`Incomodidade: ${r.Z.db} · 5G: ${r.Z.g5}`,{run:{size:18,color:COR.cinza}}));
+
+  children.push(h2(`Parâmetros urbanísticos da tipologia ${r.tipSig}`));
+  children.push(tabelaSimples([[{t:'Parâmetro',b:true},{t:'Valor',b:true}]].concat(paramsGrid(r).map(([l,v])=>[{t:l},{t:semTags(v||'—')}])),[45,55]));
+
+  if(modoQ){ const Z0=quadroDe(r.cidade)[r.zk];
+    children.push(h2(`Quadro de parâmetros da zona ${r.zk}`));
+    children.push(tabelaSimples([[{t:'Tipologia',b:true},{t:'Frente mín.',b:true},{t:'Lote mín.',b:true},{t:'Lote máx.',b:true},{t:'Altura',b:true},{t:'CA mín/bás/máx',b:true},{t:'TO',b:true},{t:'TP',b:true}]]
+      .concat(Z0.rows.map(x=>[{t:x.sig+' · '+x.nome},{t:x.fr?String(x.fr):'—'},{t:x.lmin?fmt(x.lmin,0):'—'},{t:lmaxTxt(x.lmax)},{t:x.altTxt},{t:`${fmt(x.caMin,2)}/${fmt(x.caBas,1)}/${fmt(x.caMax,1)}`},{t:pct(x.TO,0)},{t:pct(x.TP,0)}]))
+    ,[22,11,11,13,13,15,8,7])); }
+
+  children.push(h2('Observações dos parâmetros'));
+  observacoes(r).forEach(t=>children.push(new Paragraph({bullet:{level:0},spacing:{after:40},children:[new TextRun({text:semTags(t),size:19})]})));
+
+  children.push(h2('Simulação do projeto'));
+  children.push(tabelaSimples([
+    [{t:'Indicador',b:true},{t:'Valor',b:true}],
+    [{t:'Uso'},{t:USONOME[r.uso]}],[{t:'Pavimentos'},{t:`${r.n} · ${fmt(r.H)} m`}],
+    [{t:'Área construída'},{t:fm2(r.Ac)}],[{t:'Projeção'},{t:fm2(r.Abase)}],
+    [{t:r.uso==='NR'?'Área não residencial':'Unidades habitacionais'},{t:r.uso==='NR'?fm2(r.areaNR):String(r.UH)}]
+  ],[45,55]));
+
+  children.push(h2('Conferência dos parâmetros'));
+  const stTxt={ok:'Atende',bad:'Não atende',warn:'Atenção',na:'—'}, stCor={ok:COR.ok,bad:COR.bad,warn:COR.warn,na:COR.na};
+  children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[linhaTab([celula('Parâmetro',{bold:true,bg:COR.azulEsc,color:'FFFFFF',pct:26}),celula('Exigência',{bold:true,bg:COR.azulEsc,color:'FFFFFF',pct:30}),celula('No projeto',{bold:true,bg:COR.azulEsc,color:'FFFFFF',pct:30}),celula('Situação',{bold:true,bg:COR.azulEsc,color:'FFFFFF',pct:14})])]
+    .concat(rows.map(x=>linhaTab([celula(x.nome,{pct:26}),celula(semTags(x.exig),{pct:30}),celula(semTags(x.proj),{pct:30}),celula(stTxt[x.st],{bold:true,color:stCor[x.st],pct:14})])))}));
+
+  children.push(h2('Leitura da simulação'));
+  let leit=semTags($('leitura').innerHTML.replace(/^<b>Leitura:<\/b>\s*/,'')); leit=leit.charAt(0).toUpperCase()+leit.slice(1);
+  children.push(new Paragraph({shading:{type:ShadingType.CLEAR,fill:COR.amarCl},spacing:{before:40,after:160},children:[new TextRun({text:leit,size:19})]}));
+  if(d.obs){ children.push(p('Observações do responsável:',{run:{bold:true}})); children.push(p(d.obs,{par:{spacing:{after:160}}})); }
+
+  children.push(p(`Atenção. Este relatório é uma prévia informativa gerada a partir dos dados digitados e de uma simulação geométrica simplificada. Não é certidão, não tem protocolo e não confere direito adquirido. Os parâmetros reproduzem a legislação ${modoQ?'em elaboração':'modelo'} na data de geração e estão sujeitos a alterações. Em caso de dúvida, valem a legislação vigente e a análise do órgão municipal competente.`,{run:{size:17,color:COR.cinza,italics:true},par:{spacing:{before:120,after:200}}}));
+
+  children.push(h2('Declaração de responsabilidade'));
+  children.push(p('O responsável técnico declara, sob as penas da lei, que as informações prestadas nesta simulação são verdadeiras e assume total responsabilidade pelo que está sendo declarado, inclusive pela conformidade destas informações com todos os demais documentos que serão anexados na abertura do processo (projetos, memoriais, documentos do imóvel e certidões). Divergências entre o declarado, a situação real do imóvel e os documentos apresentados são de sua inteira responsabilidade.',{par:{spacing:{after:300}}}));
+  children.push(p(`_________________________________          _________________________________`,{par:{spacing:{after:40}}}));
+  children.push(p(`${d.resp||'Responsável técnico'}                                              ${d.req||'Requerente'}`,{run:{size:18,color:COR.cinza}}));
+
+  const doc=new Document({
+    creator:d.resp||'Consulta Urbanística', title:`Relatório ${id}`, description:'Relatório de simulação urbanística',
+    styles:{default:{heading2:{run:{font:'Arial',size:24,bold:true,color:COR.azulEsc},paragraph:{spacing:{before:260,after:120}}},document:{run:{font:'Arial',size:20}}}},
+    sections:[{properties:{page:{size:{width:11906,height:16838}}},children}]
+  });
+  return await Packer.toBlob(doc);
+}
+async function baixarWord(){
+  if(!dl){ flash('toast3','Download indisponível nesta visualização; use “Copiar texto”.'); return; }
+  flash('toast3','Gerando Word…');
+  let blob;
+  try{ blob=await gerarWordBlob(); }
+  catch(e){ console.error(e); flash('toast3','Não foi possível montar o Word aqui; use “Baixar HTML”.'); return; }
+  if(await salvarArquivo(nomeArq('docx'),blob,'toast3')) registrarEmissao('docx');
+}
+
+async function salvarTopo(){
+  if(!window.__r || window.__r.invalido){ flash('toastTopo','Preencha os dados do lote antes de salvar.'); return; }
+  if(!emissao) novaEmissao();
+  flash('toastTopo','Salvando…');
+  const ok = await registrarEmissao('registro');
+  flash('toastTopo', ok ? 'Dados salvos' : 'Não foi possível salvar (verifique a conexão com o servidor)');
+}
+function initRelatorio(){
+  $('btnSalvarTopo').addEventListener('click',salvarTopo);
+  $('btnRelatorio').addEventListener('click',abrirRelatorio);
+  $('btnRelatorio2').addEventListener('click',abrirRelatorio);
+  $('relFechar').addEventListener('click',fecharRelatorio);
+  $('relModal').addEventListener('keydown',e=>{ if(e.key==='Escape') fecharRelatorio(); });
+  document.querySelectorAll('#relForm input, #relForm textarea').forEach(el=>el.addEventListener('input',()=>{ atualizarRelatorio(); try{ localStorage.setItem('luops-rel-'+el.id, el.value); }catch(e){} }));
+  document.querySelectorAll('#relForm input, #relForm textarea').forEach(el=>{ try{ const v=localStorage.getItem('luops-rel-'+el.id); if(v) el.value=v; }catch(e){} });
+  $('relPDF').addEventListener('click',baixarPDF);
+  $('relHTML').addEventListener('click',async()=>{ if(await salvarArquivo(nomeArq('html'),relHTMLDoc(),'toast3')) registrarEmissao('html'); });
+  $('relTXT').addEventListener('click',()=>{ copiar(relTexto(),'toast3'); registrarEmissao('texto'); });
+  $('relWord').addEventListener('click',baixarWord);
+}
+
+/* ===================== CRM · RELATÓRIOS EMITIDOS (banco próprio, independente) ===================== */
+const STATUS_CRM=['Emitido','Em análise','Protocolado','Aprovado','Indeferido','Arquivado'];
+const SIT_LBL={atende:'Atende',atencao:'Atenção',pendencia:'Com pendência'};
+const CAMPOS=['testada','prof','area','via','recF','recL','recFu','pav','ptT','ptP','uhTipo','uhArea','auto','fruicao','acessoLat','fachada','semMuro','aP','aM','aG','cP','cM','cG','his','hmp','eixo'];
+const crm={limite:25,itens:new Map(),pronto:false,erro:''};
+let emissao=null; // {numero, criado, formatos, salvo}
+function mesKey(d){ return d.slice(0,7); }
+function capturarEntrada(){ const o={cidade:$('cidade').value,zona:$('zona').value,uso:$('uso').value,tip:$('tip').value}; CAMPOS.forEach(id=>{ const e=$(id); o[id]= e.type==='checkbox'?e.checked:e.value; }); o.infra=INFRA.map((_,i)=>$('inf'+i).checked); return o; }
+function restaurarEntrada(o){
+  if(!o) return;
+  if(CIDADES.includes(o.cidade)) $('cidade').value=o.cidade; refreshZonaList();
+  if([...$('zona').options].some(x=>x.value===o.zona)) $('zona').value=o.zona; refreshZona();
+  if([...$('uso').options].some(x=>x.value===o.uso)) $('uso').value=o.uso; refreshTip();
+  if([...$('tip').options].some(x=>x.value===o.tip)) $('tip').value=o.tip; refreshPav();
+  CAMPOS.forEach(id=>{ const e=$(id); if(!(id in o)) return; if(e.type==='checkbox') e.checked=!!o[id]; else e.value=o[id]; });
+  (o.infra||[]).forEach((v,i)=>{ const e=$('inf'+i); if(e) e.checked=!!v; });
+  lockAuto(); render();
+}
+function situacaoDe(rows){ const b=rows.filter(x=>x.st==='bad').length, w=rows.filter(x=>x.st==='warn').length; return b?'pendencia':w?'atencao':'atende'; }
+function corpoEmissao(){
+  const r=window.__r, rows=window.__rows, d=relDados();
+  return { numero:emissao.numero, emitidoEm:emissao.criado, mes:mesKey(emissao.criado),
+    cidade:r.cidade, zona:r.zk, zonaNome:r.Z.nome, uso:r.uso, tipologia:r.tipSig, tipNome:r.RW?r.RW.nome:((TIPNOMES[r.tip]||'').split(' · ')[1]||r.tip),
+    AT:+r.AT.toFixed(2), testada:r.T, prof:r.P, Ac:+r.Ac.toFixed(2), CA:+r.CA.toFixed(3), pav:r.n, H:+r.H.toFixed(2), UH:r.UH||0, areaNR:+(r.areaNR||0).toFixed(2),
+    situacao:situacaoDe(rows), nBad:rows.filter(x=>x.st==='bad').length, nWarn:rows.filter(x=>x.st==='warn').length,
+    pendencias:rows.filter(x=>x.st==='bad'||x.st==='warn').map(x=>`${x.nome}: ${semTags(x.proj)}`).slice(0,20),
+    conferencia:rows.map(x=>({nome:x.nome,exig:semTags(x.exig),proj:semTags(x.proj),nota:x.nota||'',st:x.st})),
+    cad:d, entrada:capturarEntrada(), formatos:emissao.formatos.slice(), status:emissao.status||'Emitido', notas:emissao.notas||'', atualizadoEm:new Date().toISOString() };
+}
+async function registrarEmissao(formato){
+  const r=window.__r; if(!r||r.invalido) return false;
+  if(!emissao) return false;
+  if(formato && !emissao.formatos.includes(formato)) emissao.formatos.push(formato);
+  try{
+    const res=await fetch(`${API_BASE}/registros/${encodeURIComponent(emissao.numero)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpoEmissao())});
+    if(!res.ok) throw new Error('http '+res.status);
+    emissao.salvo=true; atualizarSelo(); carregarRegistros(); return true;
+  }catch(e){ console.error(e); flash('toast3','Não foi possível registrar no painel.'); return false; }
+}
+function atualizarSelo(){ const s=$('relSelo'); if(!s) return;
+  s.textContent = emissao&&emissao.salvo ? `Registrado no painel · nº ${emissao.numero}${emissao.formatos.length?' · '+emissao.formatos.join(', ').toUpperCase():''}` : `Nº ${emissao?emissao.numero:''} · será registrado ao baixar ou copiar`; s.className='selo'+(emissao&&emissao.salvo?' ok':''); }
+function novaEmissao(){
+  const r=window.__r; window.__relNum=null; const numero=relId(r)+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
+  window.__relNum=numero;
+  emissao={numero, criado:new Date().toISOString(), formatos:[], salvo:false};
+}
+/* ---------- carregamento (lista compartilhada, aberta a todos, sem conta nem login) ---------- */
+async function carregarRegistros(){
+  try{
+    const res=await fetch(`${API_BASE}/registros`);
+    if(!res.ok) throw new Error('http '+res.status);
+    const lista=await res.json();
+    crm.itens.clear();
+    lista.forEach(x=>crm.itens.set(x.numero,Object.assign({_k:x.numero,_id:x.numero},x)));
+    crm.pronto=true; crm.erro=''; agendarRender();
+  }catch(e){ crm.erro='Não foi possível carregar os registros do servidor.'; agendarRender(); }
+}
+async function initCRM(){
+  $('crmAcesso').innerHTML='<b>Lista compartilhada.</b> Todo mundo que abrir este link vê e pode salvar ou alterar os registros — não há login nem distinção de permissão aqui.';
+  carregarRegistros();
+  setInterval(carregarRegistros,8000);
+  atualizarSelo();
+}
+let rTimer=null; function agendarRender(){ clearTimeout(rTimer); rTimer=setTimeout(renderCRM,120); }
+/* ---------- filtros ---------- */
+function itensFiltrados(){
+  const per=$('fPer').value, mun=$('fMun').value, zon=$('fZon').value, st=$('fSt').value, sit=$('fSit').value, q=$('fBusca').value.trim().toLowerCase();
+  const hoje=new Date(); const ini12=new Date(hoje.getFullYear(),hoje.getMonth()-11,1).toISOString().slice(0,7);
+  return [...crm.itens.values()].filter(x=>{
+    if(per==='12m' && x.mes<ini12) return false;
+    if(per==='ano' && !String(x.mes).startsWith(String(hoje.getFullYear()))) return false;
+    if(per==='mes' && x.mes!==hoje.toISOString().slice(0,7)) return false;
+    if(mun && x.cidade!==mun) return false; if(zon && x.zona!==zon) return false; if(st && x.status!==st) return false; if(sit && x.situacao!==sit) return false;
+    if(q){ const c=x.cad||{}; const hay=[x.numero,x.zona,x.tipologia,x.tipNome,c.insc,c.logr,c.bairro,c.req,c.resp,c.quadra,c.lote,x.notas].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
+    return true; }).sort((a,b)=>String(b.emitidoEm).localeCompare(String(a.emitidoEm)));
+}
+function preencherFiltros(){
+  const all=[...crm.itens.values()];
+  const keep=(sel,vals,lbl)=>{ const v=$(sel).value; $(sel).innerHTML=`<option value="">${lbl}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(sel==='fMun'?rotCidade(x):x)}</option>`).join(''); if(vals.includes(v)) $(sel).value=v; };
+  keep('fMun',[...new Set(all.map(x=>x.cidade))].sort(),'Todos os municípios');
+  keep('fZon',[...new Set(all.map(x=>x.zona))].sort(),'Todas as zonas');
+}
+/* ---------- gráficos (SVG simples) ---------- */
+function contar(arr,fn){ const m=new Map(); arr.forEach(x=>{ const k=fn(x); m.set(k,(m.get(k)||0)+1); }); return [...m.entries()].sort((a,b)=>b[1]-a[1]); }
+function graficoMensal(itens){
+  const hoje=new Date(); const meses=[]; for(let i=11;i>=0;i--){ const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1); meses.push(d.toISOString().slice(0,7)); }
+  const cont=meses.map(m=>itens.filter(x=>x.mes===m).length); const max=Math.max(1,...cont);
+  const W=760,H=240,ml=34,mb=34,mt=16, bw=(W-ml-10)/12;
+  const nice=Math.max(4,Math.ceil(max/4)*4); const yv=v=>mt+(H-mt-mb)*(1-v/nice);
+  const nomes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Relatórios emitidos por mês, últimos 12 meses">`;
+  for(let k=0;k<=4;k++){ const v=nice*k/4, y=yv(v); s+=`<line x1="${ml}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#E3E6DC"/><text x="${ml-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#55604C">${v}</text>`; }
+  cont.forEach((c,i)=>{ const x=ml+i*bw+bw*.18, w=bw*.64, y=yv(c), h=Math.max(0,(H-mb)-y); const atual=i===11;
+    if(c>0) s+=`<path d="M${x} ${H-mb} V${y+4} Q${x} ${y} ${x+4} ${y} H${x+w-4} Q${x+w} ${y} ${x+w} ${y+4} V${H-mb}Z" fill="${atual?'#E8B53A':'#1D4E73'}"><title>${nomes[+meses[i].slice(5)-1]}/${meses[i].slice(0,4)}: ${c} relatório(s)</title></path>`;
+    if(c>0 && (c===max||atual)) s+=`<text x="${x+w/2}" y="${y-5}" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1E271A">${c}</text>`;
+    s+=`<text x="${x+w/2}" y="${H-mb+15}" font-size="11" text-anchor="middle" fill="#55604C">${nomes[+meses[i].slice(5)-1]}</text>`;
+    if(i===0||meses[i].slice(5)==='01') s+=`<text x="${x+w/2}" y="${H-mb+28}" font-size="10" text-anchor="middle" fill="#7D847A">${meses[i].slice(0,4)}</text>`; });
+  s+=`<line x1="${ml}" x2="${W-6}" y1="${H-mb}" y2="${H-mb}" stroke="#9EA39A"/></svg>`;
+  return s;
+}
+function barrasH(lista,cor,total,rotFn){
+  if(!lista.length) return '<p class="hint">Sem dados no período.</p>';
+  const max=Math.max(...lista.map(x=>x[1]));
+  return '<div class="hb">'+lista.map(([k,v])=>`<div class="hb-row" title="${esc(rotFn?rotFn(k):k)}: ${v} (${pct(v/total,0)})"><span class="hb-l">${esc(rotFn?rotFn(k):k)}</span><span class="hb-t"><i style="width:${(v/max*100).toFixed(1)}%;background:${cor}"></i></span><span class="hb-v">${v}<small> · ${pct(v/total,0)}</small></span></div>`).join('')+'</div>';
+}
+function barraSituacao(itens){
+  const n=itens.length||1; const c={atende:0,atencao:0,pendencia:0}; itens.forEach(x=>c[x.situacao]=(c[x.situacao]||0)+1);
+  const cor={atende:'#3E7D2C',atencao:'#C9971F',pendencia:'#B23A2E'}, ic={atende:'✓',atencao:'!',pendencia:'✕'};
+  return `<div class="stk">${['atende','atencao','pendencia'].filter(k=>c[k]).map(k=>`<i style="flex:${c[k]};background:${cor[k]}" title="${SIT_LBL[k]}: ${c[k]}"></i>`).join('')||'<i style="flex:1;background:#E3E6DC"></i>'}</div>
+  <div class="stk-leg">${['atende','atencao','pendencia'].map(k=>`<span><b style="background:${cor[k]}">${ic[k]}</b>${SIT_LBL[k]} <strong>${c[k]}</strong> · ${pct(c[k]/n,0)}</span>`).join('')}</div>`;
+}
+/* ---------- render ---------- */
+async function renderCRM(){
+  if(!crm.pronto && !crm.erro) return;
+  preencherFiltros();
+  const it=itensFiltrados(); const all=[...crm.itens.values()];
+  $('crmErro').textContent=crm.erro||''; $('crmErro').hidden=!crm.erro;
+  const hoje=new Date(); const mAt=hoje.toISOString().slice(0,7); const mAn=new Date(hoje.getFullYear(),hoje.getMonth()-1,1).toISOString().slice(0,7);
+  const nAt=all.filter(x=>x.mes===mAt).length, nAn=all.filter(x=>x.mes===mAn).length;
+  const ini12=new Date(hoje.getFullYear(),hoje.getMonth()-11,1).toISOString().slice(0,7); const n12=all.filter(x=>x.mes>=ini12).length;
+  const var_= nAn? ((nAt-nAn)/nAn) : null;
+  const ok=it.filter(x=>x.situacao==='atende').length;
+  const sumAc=it.reduce((s,x)=>s+(x.Ac||0),0), sumUH=it.reduce((s,x)=>s+(x.UH||0),0);
+  $('crmKpis').innerHTML=[
+    ['Relatórios no filtro',it.length,''],
+    ['Este mês',nAt, var_==null?(nAn?'':'sem emissões no mês anterior'):`${var_>=0?'+':''}${fmt(var_*100,0)}% sobre o mês anterior (${nAn})`],
+    ['Média mensal (12 meses)',fmt(n12/12,1),''],
+    ['Atendem a todos os parâmetros',it.length?pct(ok/it.length,0):'—',`${ok} de ${it.length}`],
+    ['Área construída simulada',fm2(sumAc),''],
+    ['Unidades habitacionais simuladas',fmt(sumUH,0),'']
+  ].map(([l,v,s])=>`<div class="chip"><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('');
+  $('chMes').innerHTML=graficoMensal(all.filter(x=>(!$('fMun').value||x.cidade===$('fMun').value)&&(!$('fZon').value||x.zona===$('fZon').value)));
+  const n=it.length||1;
+  $('chSit').innerHTML=barraSituacao(it);
+  $('chZona').innerHTML=barrasH(contar(it,x=>x.zona).slice(0,10),'#4B5E2A',n);
+  const tips=contar(it,x=>x.tipologia); const topT=tips.slice(0,8); const resto=tips.slice(8).reduce((s,x)=>s+x[1],0); if(resto) topT.push(['Outras',resto]);
+  $('chTip').innerHTML=barrasH(topT,'#1D4E73',n);
+  $('chUso').innerHTML=barrasH(contar(it,x=>x.uso),'#1D4E73',n,k=>USONOME[k]||k);
+  $('chStatus').innerHTML=barrasH(STATUS_CRM.map(s=>[s,it.filter(x=>(x.status||'Emitido')===s).length]).filter(x=>x[1]),'#4B5E2A',n);
+  $('chMun').innerHTML=barrasH(contar(it,x=>x.cidade),'#4B5E2A',n,rotCidade);
+  // pendências mais frequentes
+  const pend=new Map(); it.forEach(x=>(x.conferencia||[]).filter(c=>c.st==='bad').forEach(c=>pend.set(c.nome,(pend.get(c.nome)||0)+1)));
+  $('chPend').innerHTML=barrasH([...pend.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8),'#B23A2E',n);
+  const vazio = !it.length ? `<tr><td colspan="7" class="vazio">${crm.itens.size?'Nenhum relatório corresponde aos filtros.':'Nenhum relatório emitido ainda. Os relatórios aparecem aqui quando alguém salva ou baixa um relatório no simulador.'}</td></tr>`:'';
+  const sitChip=s=>`<span class="sit ${s}">${{atende:'✓',atencao:'!',pendencia:'✕'}[s]||''} ${SIT_LBL[s]||'—'}</span>`;
+  $('crmLista').innerHTML = `<thead><tr><th>Nº · data</th><th>Zona · tipologia</th><th>Imóvel</th><th>Requerente · responsável</th><th>Simulação</th><th>Situação</th><th>Status</th><th></th></tr></thead><tbody>`+
+    it.slice(0,crm.limite).map(x=>{ const c=x.cad||{}; const dt=new Date(x.emitidoEm);
+      const stSel = `<select data-k="${esc(x._k)}" class="stSel" aria-label="Status do relatório ${esc(x.numero)}">${STATUS_CRM.map(s=>`<option ${s===(x.status||'Emitido')?'selected':''}>${s}</option>`).join('')}</select>`;
+      return `<tr><td><b>${esc(x.numero)}</b><small>${dt.toLocaleDateString('pt-BR')} ${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${esc((x.formatos||[]).join(', ').toUpperCase()||'—')}</small></td>
+      <td><b>${esc(x.zona)} · ${esc(x.tipologia)}</b><small>${esc(rotCidade(x.cidade))} · ${esc(USONOME[x.uso]||x.uso)}</small></td>
+      <td>${esc([c.logr,c.numero].filter(Boolean).join(', ')||'—')}<small>${esc([c.bairro, c.insc?'insc. '+c.insc:'', c.quadra?'qd. '+c.quadra:'', c.lote?'lt. '+c.lote:''].filter(Boolean).join(' · '))}</small></td>
+      <td>${esc(c.req||'—')}<small>${esc(c.resp||'')}</small></td>
+      <td>${fm2(x.AT||0)} · ${x.pav} pav.<small>${fm2(x.Ac||0)} · CA ${fmt(x.CA||0,2)}${x.UH?' · '+x.UH+' UH':''}</small></td>
+      <td>${sitChip(x.situacao)}</td><td>${stSel}</td>
+      <td class="acoes"><button class="btn sec mini" data-abrir="${esc(x._k)}" type="button">Abrir</button><button class="btn sec mini" data-notas="${esc(x._k)}" type="button">Notas${x.notas?' •':''}</button></td></tr>
+      <tr class="notasRow" data-row="${esc(x._k)}" hidden><td colspan="8"><label class="hint" for="n-${esc(x._k)}">Notas internas do relatório ${esc(x.numero)}</label><textarea id="n-${esc(x._k)}" data-nk="${esc(x._k)}" rows="3">${esc(x.notas||'')}</textarea>${(x.pendencias||[]).length?`<p class="hint" style="margin-top:6px"><b>Pontos da simulação:</b> ${esc(x.pendencias.join(' · '))}</p>`:''}</td></tr>`; }).join('')+vazio+(it.length>crm.limite?`<tr><td colspan="8" class="vazio"><button class="btn sec" id="crmMais" type="button">Mostrar mais ${Math.min(25,it.length-crm.limite)} de ${it.length-crm.limite} restantes</button></td></tr>`:'')+'</tbody>';
+}
+async function alterarItem(k,campos){
+  const x=crm.itens.get(k); if(!x) return;
+  try{
+    const res=await fetch(`${API_BASE}/registros/${encodeURIComponent(k)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(campos)});
+    if(!res.ok) throw new Error('http '+res.status);
+    Object.assign(x,campos); flash('toast4','Salvo');
+  }catch(e){ flash('toast4','Não foi possível salvar'); }
+}
+function abrirItem(k){
+  const x=crm.itens.get(k); if(!x) return;
+  restaurarEntrada(x.entrada);
+  const c=x.cad||{}; [['rInsc','insc'],['rQuadra','quadra'],['rLote','lote'],['rLogr','logr'],['rNum','numero'],['rBairro','bairro'],['rReq','req'],['rResp','resp'],['rObs','obs']].forEach(([id,f])=>{ $(id).value=c[f]||''; });
+  abrir('simulador');
+  window.__relNum=x.numero;
+  emissao={numero:x.numero,criado:x.emitidoEm,formatos:(x.formatos||[]).slice(),salvo:true,status:x.status,notas:x.notas,reabertura:true};
+  $('relModal').hidden=false; document.body.style.overflow='hidden'; atualizarRelatorio(); atualizarSelo();
+  $('relFechar').focus();
+}
+function csvLinhas(){
+  const it=itensFiltrados(); const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head=['Número','Data','Município','Zona','Tipologia','Uso','Logradouro','Número imóvel','Bairro','Inscrição','Quadra','Lote','Requerente','Responsável técnico','Área do lote (m²)','Área construída (m²)','CA','Pavimentos','Altura (m)','UH','Situação','Pendências','Status','Notas','Formatos'];
+  const rows=it.map(x=>{ const c=x.cad||{}; return [x.numero,new Date(x.emitidoEm).toLocaleString('pt-BR'),rotCidade(x.cidade),x.zona,x.tipologia,USONOME[x.uso]||x.uso,c.logr,c.numero,c.bairro,c.insc,c.quadra,c.lote,c.req,c.resp,fmt(x.AT||0,2),fmt(x.Ac||0,2),fmt(x.CA||0,2),x.pav,fmt(x.H||0,2),x.UH||0,SIT_LBL[x.situacao]||'',(x.pendencias||[]).join(' | '),x.status||'Emitido',x.notas||'',(x.formatos||[]).join(', ')].map(q).join(';'); });
+  return '﻿'+[head.map(q).join(';'),...rows].join('\r\n');
+}
+function initCRMUI(){
+  ['fPer','fMun','fZon','fSt','fSit'].forEach(id=>$(id).addEventListener('change',()=>{ crm.limite=25; renderCRM(); }));
+  $('fBusca').addEventListener('input',agendarRender);
+  $('fSt').innerHTML='<option value="">Todos os status</option>'+STATUS_CRM.map(s=>`<option>${s}</option>`).join('');
+  $('crmLista').addEventListener('change',e=>{ const s=e.target.closest('.stSel'); if(s) alterarItem(s.dataset.k,{status:s.value}); });
+  $('crmLista').addEventListener('click',e=>{ if(e.target.closest('#crmMais')){ crm.limite+=25; return renderCRM(); } const a=e.target.closest('[data-abrir]'); if(a) return abrirItem(a.dataset.abrir);
+    const n=e.target.closest('[data-notas]'); if(n){ const row=document.querySelector(`tr.notasRow[data-row="${CSS.escape(n.dataset.notas)}"]`); if(row) row.hidden=!row.hidden; } });
+  $('crmLista').addEventListener('focusout',e=>{ const t=e.target.closest('textarea[data-nk]'); if(!t) return; const x=crm.itens.get(t.dataset.nk); if(x && (x.notas||'')!==t.value) alterarItem(t.dataset.nk,{notas:t.value}); });
+  $('crmCSV').addEventListener('click',()=>{ salvarArquivo(`relatorios-emitidos-${new Date().toISOString().slice(0,10)}.csv`,csvLinhas(),'toast4'); });
+  $('relRegistrar').addEventListener('click',async()=>{ if(await registrarEmissao('registro')) flash('toast3','Registrado no painel'); });
+}
+
+init(); initQuadro(); renderConceitos(); initRelatorio(); initCRMUI(); initCRM(); initQuadroDB();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Pilha isolada do simulador LUOPS Campanha/MG.
+# Usa nome de projeto e volume proprios para nao colidir com nenhum
+# outro sistema (ex.: reurb) que já rode no mesmo VPS.
+name: luops-campanha
+services:
+  app:
+    build: .
+    image: luops-campanha:latest
+    container_name: luops-campanha
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - LUOPS_DATA_DIR=/app/data
+    volumes:
+      - luops_campanha_data:/app/data
+    # Publica só em localhost; o Nginx/reverse proxy do servidor
+    # (ja existente, usado para o reurb e outros sites) e quem expõe
+    # para a internet via luops.reurbdigital.com.br, com seu proprio
+    # certificado, sem precisar abrir esta porta publicamente.
+    ports:
+      - "127.0.0.1:8130:3000"
+
+volumes:
+  luops_campanha_data:
+    name: luops_campanha_data

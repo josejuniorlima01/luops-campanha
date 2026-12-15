@@ -1,0 +1,14 @@
+{
+  "name": "luops-campanha-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend independente do simulador LUOPS Campanha/MG (banco proprio, sem relacao com o sistema de reurb)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2"
+  }
+}
